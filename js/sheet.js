@@ -948,11 +948,15 @@
   });
   $$('.seg').forEach(b => b.addEventListener('click', () => { st.time = b.dataset.time; save(); calc(); }));
 
+  // Print / PDF: mark the sheet's ancestors so the print CSS can drop everything else (display:none, no blank pages)
+  const sheetEl = document.querySelector('.csheet');
+  const keepPath = on => { for (let el = sheetEl.parentElement; el && el !== document.documentElement; el = el.parentElement) el.classList.toggle('print-keep', on); };
   root.querySelector('[data-act="print"]').addEventListener('click', () => {
+    keepPath(true);
     document.documentElement.classList.add('print-sheet');
     window.print();
   });
-  window.addEventListener('afterprint', () => document.documentElement.classList.remove('print-sheet'));
+  window.addEventListener('afterprint', () => { document.documentElement.classList.remove('print-sheet'); keepPath(false); });
   root.querySelectorAll('[data-act="reset"]').forEach(b => b.addEventListener('click', () => {
     if (!confirm('Clear the whole character sheet?')) return;
     st = DEFAULT();

@@ -632,13 +632,13 @@ h1,h2,h3{margin:0;font-weight:inherit}
   .console{grid-template-columns:1fr 1fr}
   .console__col--perks{grid-column:1 / -1;grid-row:2}
 }
-@media (max-width:980px){
+@media screen and (max-width:980px){
   .csheet{grid-template-columns:1fr}
   .csheet>.cs-box{grid-column:1!important;grid-row:auto!important;border-right:0!important;border-bottom:1.5px solid var(--line)}
   .csheet>.cs-box:last-child{border-bottom:0}
   .cs-skills{order:4}.cs-hand{order:5}
 }
-@media (max-width:760px){
+@media screen and (max-width:760px){
   .csheet-wrap{margin-top:70px;padding-top:54px}
   .console{grid-template-columns:1fr}
   .console__col--perks{grid-row:auto}
@@ -666,15 +666,16 @@ h1,h2,h3{margin:0;font-weight:inherit}
   .cs-skills__per{margin:0 0 12px;text-align:left}
 }
 
-/* print: only the sheet (html.print-sheet is set by the Print button) */
+/* print: only the sheet (Print button sets html.print-sheet and .print-keep on the sheet's ancestors).
+   Everything else is display:none, so no blank pages; the desktop layout (1250 px) is zoomed to fit one A4 page. */
 @media print{
   @page{size:A4;margin:7mm}
-  html.print-sheet body{background:#fff}
-  html.print-sheet body *{visibility:hidden}
-  html.print-sheet .csheet,html.print-sheet .csheet *{visibility:visible}
-  html.print-sheet .csheet{position:absolute;left:0;top:0;width:100%;box-shadow:none;background:#fff;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  html.print-sheet .csheet input,html.print-sheet .csheet select,html.print-sheet .csheet output{font-size:12px}
-  html.print-sheet .csheet-wrap{opacity:1!important;transform:none!important}
+  html.print-sheet,html.print-sheet body{background:#fff!important;margin:0;padding:0}
+  html.print-sheet body>:not(.print-keep),html.print-sheet .print-keep>:not(.print-keep):not(.csheet){display:none!important}
+  html.print-sheet .print-keep{position:static!important;margin:0!important;padding:0!important;max-width:none!important;width:auto!important;min-height:0!important;
+    background:none!important;border:0!important;box-shadow:none!important;opacity:1!important;transform:none!important;overflow:visible!important}
+  html.print-sheet .csheet{width:1250px;zoom:.59;margin:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html.print-sheet .cs-box{break-inside:avoid}
 }
 .csheet-actions{display:flex;justify-content:flex-end;margin-top:18px}
 .csheet-actions .console__btn{padding:0 22px;min-height:40px}
@@ -684,11 +685,11 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .cs-line .w-l{flex:1.7 1 0}
 .cs-hand select{font-size:13px;text-overflow:ellipsis}
 .cs-hand .cs-gearnote{margin-top:2px}
-@media (max-width:760px){.cs-line .w-l{flex:1 1 100%;white-space:normal}}
+@media screen and (max-width:760px){.cs-line .w-l{flex:1 1 100%;white-space:normal}}
 .cs-line .w-rnd{flex:0 0 auto}
 .cs-line .w-rnd input{width:3.2em;flex:0 0 auto;text-align:center;-moz-appearance:textfield}
 .cs-line .w-rnd input::-webkit-inner-spin-button,.cs-line .w-rnd input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-@media (max-width:760px){.cs-line .w-rnd{flex:0 0 auto}.cs-line .w-rnd input{flex:0 0 3.2em}}
+@media screen and (max-width:760px){.cs-line .w-rnd{flex:0 0 auto}.cs-line .w-rnd input{flex:0 0 3.2em}}
 .cs-drugs{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 18px;align-items:start}
 .cs-drugs__use,.cs-drugs__add{display:grid;gap:6px;align-content:start;min-width:0}
 .cs-drugs__add{padding-left:16px;border-left:1px dotted #8a8172}
@@ -700,7 +701,7 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .cs-drug input::-webkit-inner-spin-button,.cs-drug input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .cs-drug__fx{grid-column:1 / -1;font-size:11px;line-height:1.4;color:#5e574b;min-height:0}
 .cs-drug__fx:empty{display:none}
-@media (max-width:760px){.cs-drugs{grid-template-columns:1fr;gap:16px}.cs-drugs__add{padding:14px 0 0;border-left:0;border-top:1px dotted #8a8172}}
+@media screen and (max-width:760px){.cs-drugs{grid-template-columns:1fr;gap:16px}.cs-drugs__add{padding:14px 0 0;border-left:0;border-top:1px dotted #8a8172}}
 .cs-drugs__use>div{display:grid;gap:8px}
 .cs-drugs .cs-drug__fx{font-weight:400;font-size:11px;color:#5e574b}
 .cs-mh td{padding-top:6px!important}
@@ -717,7 +718,7 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .cs-inj li small{display:block;font-size:11px;color:#5e574b}
 .cs-inj__x{background:none;border:0;color:#5e574b;font-size:16px;line-height:1;cursor:pointer;padding:0 2px}
 .cs-inj__x:hover{color:var(--red-deep)}
-@media (min-width:761px){.cs-dtdr{margin-top:-28px}}   /* DT/DR title level with the ARMOR legend */
+@media print, (min-width:761px){.cs-dtdr{margin-top:-28px}}   /* DT/DR title level with the ARMOR legend */
 .cs-line .cs-rank{align-items:center}
 .cs-rank select{flex:1 1 auto;min-width:0}
 .cs-rank__ins{width:28px;height:28px;flex:0 0 28px;object-fit:contain;margin:-4px 4px -4px 2px}
@@ -727,4 +728,4 @@ h1,h2,h3{margin:0;font-weight:inherit}
   background:url(../assets/img/sheet_stain.webp) left top/contain no-repeat;mix-blend-mode:multiply}
 /* keep the Character heading below the logo in the stain */
 .cs-char{padding-top:124px}
-@media (max-width:760px){.cs-stain{width:80%}.cs-char{padding-top:80px}}
+@media screen and (max-width:760px){.cs-stain{width:80%}.cs-char{padding-top:80px}}
