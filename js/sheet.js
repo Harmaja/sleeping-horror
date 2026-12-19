@@ -841,10 +841,13 @@
     const chosen = pick.value;
     pick.innerHTML = '<option value="">Choose a perk…</option>' + PERKS.map(p => {
       const e = have[p.id], full = e && e.rank >= p.ranks;
-      return `<option value="${p.id}"${full ? ' disabled' : ''}>${p.name} · LVL ${p.lvl}${p.ranks > 1 ? ` · ${e ? e.rank : 0}/${p.ranks}` : ''}</option>`;
+      // perks the soldier can't take yet (level, statistics, skills, karma) stay in the list but dimmed
+      const miss = full ? '' : checkReq(p, { rank: e ? e.rank + 1 : 1, at: L }, L, M, S, K);
+      return `<option value="${p.id}"${full ? ' disabled' : ''}${miss ? ` class="is-locked" title="${miss}"` : ''}>${p.name} · LVL ${p.lvl}${p.ranks > 1 ? ` · ${e ? e.rank : 0}/${p.ranks}` : ''}</option>`;
     }).join('');
     pick.value = chosen;
     if (pick.selectedIndex < 0 || pick.selectedOptions[0].disabled) pick.value = '';
+    dimPick();
     const list = out('perks');
     list.innerHTML = '';
     st.perks.forEach(e => {
@@ -858,6 +861,12 @@
       list.append(li);
     });
   }
+  function dimPick() {
+    const o = pick.selectedOptions[0];
+    pick.classList.toggle('is-locked', !!(o && o.classList.contains('is-locked')));
+    pick.title = o && o.title || '';
+  }
+  pick.addEventListener('change', dimPick);
   // requirements: checked against totals, without the perk's own bonus
   function checkReq(p, e, L, M, S, K) {
     const r = p.req, miss = [];
