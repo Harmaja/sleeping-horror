@@ -733,7 +733,8 @@ h1,h2,h3{margin:0;font-weight:inherit}
 @media screen and (max-width:760px){.cs-stain{width:80%}.cs-char{padding-top:80px}}
 
 /* Perk picker: our own dropdown, so perks the soldier can't take yet can be dimmed in every browser */
-.pk{flex:1;min-width:0}
+.pk{position:relative;flex:1;min-width:0}
+.perk-add .pk{position:static}
 .pk__btn{display:block;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk__btn.is-locked{color:#7d7464}
 .pk__list{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 2px);max-height:min(420px,60vh);overflow:auto;margin:0;padding:4px 0;list-style:none;
