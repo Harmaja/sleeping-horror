@@ -1,0 +1,3 @@
+# Large downloads are published as GitHub Release assets, not in the repo
+downloads/
+.DS_Store
