@@ -861,12 +861,90 @@
       list.append(li);
     });
   }
+  // the perk list is drawn as our own dropdown: native menus (macOS) ignore option colours, so the dimmed
+  // perks would look the same as the ones the soldier can take. The hidden <select> still holds the value.
+  const pk = el('div', { class: 'pk' });
+  const pkBtn = el('button', { type: 'button', class: 'console__select pk__btn', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-label': 'Choose a perk' });
+  const pkList = el('ul', { class: 'pk__list', role: 'listbox', tabindex: '-1', 'aria-label': 'Perks' });
+  pkList.hidden = true;
+  pk.append(pkBtn, pkList);
+  pick.after(pk);
+  pick.hidden = true;
+  let pkActive = -1;
+  const pkItems = () => [...pkList.children];
+  const pkUsable = li => !li.classList.contains('is-full');
+  function pkRender() {
+    pkList.innerHTML = '';
+    [...pick.options].forEach((o, i) => {
+      if (!i) return;   // "Choose a perk…" is the button's own text
+      const li = el('li', { role: 'option', 'data-value': o.value, 'aria-selected': String(o.selected),
+        class: 'pk__opt' + (o.classList.contains('is-locked') ? ' is-locked' : '') + (o.disabled ? ' is-full' : '') });
+      if (o.disabled) li.setAttribute('aria-disabled', 'true');
+      li.append(el('span', { class: 'pk__name' }, o.textContent));
+      if (o.title) li.append(el('span', { class: 'pk__why' }, o.title.replace(/^Needs /, '')));
+      else if (o.disabled) li.append(el('span', { class: 'pk__why' }, 'taken'));
+      pkList.append(li);
+    });
+  }
+  function pkMove(i, scroll = true) {
+    const items = pkItems();
+    items.forEach((li, j) => li.classList.toggle('is-active', j === i));
+    pkActive = i;
+    if (scroll && items[i]) items[i].scrollIntoView({ block: 'nearest' });
+  }
+  function pkOpen() {
+    pkRender();
+    pkList.hidden = false; pkBtn.setAttribute('aria-expanded', 'true');
+    const i = pick.selectedIndex - 1;
+    pkMove(i >= 0 ? i : pkItems().findIndex(pkUsable));
+    pkList.focus({ preventScroll: true });
+  }
+  function pkClose(focus = true) {
+    if (pkList.hidden) return;
+    pkList.hidden = true; pkBtn.setAttribute('aria-expanded', 'false');
+    if (focus) pkBtn.focus({ preventScroll: true });
+  }
+  function pkChoose(li) {
+    if (!li || !pkUsable(li)) return;
+    pick.value = li.dataset.value;
+    pick.dispatchEvent(new Event('change', { bubbles: true }));
+    pkClose();
+  }
   function dimPick() {
     const o = pick.selectedOptions[0];
-    pick.classList.toggle('is-locked', !!(o && o.classList.contains('is-locked')));
-    pick.title = o && o.title || '';
+    const locked = !!(o && o.classList.contains('is-locked'));
+    pick.classList.toggle('is-locked', locked);
+    pkBtn.classList.toggle('is-locked', locked);
+    pkBtn.textContent = o ? o.textContent : 'Choose a perk…';
+    pkBtn.title = o && o.title || '';
+    if (!pkList.hidden) pkRender();
   }
   pick.addEventListener('change', dimPick);
+  pkBtn.addEventListener('click', () => (pkList.hidden ? pkOpen() : pkClose()));
+  pkBtn.addEventListener('keydown', ev => {
+    if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(ev.key)) { ev.preventDefault(); pkOpen(); }
+  });
+  pkList.addEventListener('click', ev => pkChoose(ev.target.closest('.pk__opt')));
+  pkList.addEventListener('mousemove', ev => { const li = ev.target.closest('.pk__opt'); if (li) pkMove(pkItems().indexOf(li), false); });
+  let pkTyped = '', pkTypedT;
+  pkList.addEventListener('keydown', ev => {
+    const items = pkItems();
+    const step = d => { let i = pkActive; do { i += d; } while (items[i] && !pkUsable(items[i])); if (items[i]) pkMove(i); };
+    if (ev.key === 'ArrowDown') { ev.preventDefault(); step(1); }
+    else if (ev.key === 'ArrowUp') { ev.preventDefault(); step(-1); }
+    else if (ev.key === 'Home') { ev.preventDefault(); pkActive = -1; step(1); }
+    else if (ev.key === 'End') { ev.preventDefault(); pkActive = items.length; step(-1); }
+    else if (ev.key === 'PageDown' || ev.key === 'PageUp') { ev.preventDefault(); for (let n = 0; n < 8; n++) step(ev.key === 'PageDown' ? 1 : -1); }
+    else if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pkChoose(items[pkActive]); }
+    else if (ev.key === 'Escape') { ev.preventDefault(); pkClose(); }
+    else if (ev.key === 'Tab') pkClose(false);
+    else if (ev.key.length === 1 && /\S/.test(ev.key)) {   // type the start of a name to jump to it
+      clearTimeout(pkTypedT); pkTyped += ev.key.toLowerCase(); pkTypedT = setTimeout(() => { pkTyped = ''; }, 700);
+      const i = items.findIndex(li => pkUsable(li) && li.textContent.toLowerCase().startsWith(pkTyped));
+      if (i >= 0) pkMove(i);
+    }
+  });
+  document.addEventListener('pointerdown', ev => { if (!pk.contains(ev.target)) pkClose(false); });
   // requirements: checked against totals, without the perk's own bonus
   function checkReq(p, e, L, M, S, K) {
     const r = p.req, miss = [];
