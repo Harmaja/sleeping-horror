@@ -494,6 +494,7 @@
     const w = WEAPON_BY[st.f[h + 'W']];
     const v = { R: w ? w.rng : '', D: w ? w.dmg : '', S: w ? w.s : '', T: w ? w.t : '', B: w ? w.b : '' };
     Object.entries(v).forEach(([k, x]) => { st.f[h + k] = x; $(`[data-k="${h}${k}"]`).value = x; });
+    st.f[h + 'Dauto'] = v.D;   // calc() puts the Melee Damage in place of MD
     drawAmmo(h);
     const loads = ammoFor(w);
     st.f[h + 'A'] = loads.length ? loads[0][0] : '';
@@ -734,9 +735,16 @@
     // weapon notes: strength requirement and the rulebook's remarks
     ['l', 'r'].forEach(h => {
       const w = WEAPON_BY[st.f[h + 'W']], n = [];
+      if (w && /MD/.test(w.dmg)) {
+        // melee, unarmed and thrown weapons: MD on the damage line is the Melee Damage from the secondary statistics;
+        // kept up to date while the line is untouched, a hand-written damage is left alone
+        const md = w.dmg.replace(/MD/g, T.melee), D = st.f[h + 'D'];
+        if (D !== md && (D === st.f[h + 'Dauto'] || D === w.dmg || D == null)) { st.f[h + 'D'] = md; $(`[data-k="${h}D"]`).value = md; save(); }
+        st.f[h + 'Dauto'] = md;
+      }
       if (w) {
         n.push(S.ST < w.st ? `<b class="is-warn">⚠ Needs ST ${w.st}</b>` : `Min ST ${w.st}`);
-        if (w.note) n.push(w.note);
+        if (w.note) n.push(w.note.replace(/MD/g, T.melee));
         const load = ammoFor(w).find(([x]) => x === st.f[h + 'A']);
         if (load && load[5]) n.push(load[5]);   // e.g. the chosen gas and what it does
       }
