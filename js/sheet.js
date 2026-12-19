@@ -272,12 +272,15 @@
       { id: 'lwr', name: 'Lightweight Respirator (LWR)', w: 3, gasMask: true, note: 'Makes most of the battle gases harmless (Gas Resistance 100%)' },
       { id: 'beret', name: 'Beret', w: 1, note: 'Authority over lesser berets' }
     ],
-    other: [
-      { id: 'no5', name: 'British No. 5 Uniform', ac: 3, w: 5 },
+    // worn over the uniform or the armour
+    over: [
       { id: 'denison', name: 'Denison Smock', w: 2, skill: { sn: 5 } },
       { id: 'baumkleid', name: 'Baumkleid', w: 2, skill: { sn: 15 } },
       { id: 'snowsuit', name: 'Snow Camouflage Suit', w: 1, note: '+15% Sneak in snow' },
-      { id: 'jerkin', name: 'Battle Jerkin', ac: 1, w: 3 },
+      { id: 'jerkin', name: 'Battle Jerkin', ac: 1, w: 3 }
+    ],
+    other: [
+      { id: 'no5', name: 'British No. 5 Uniform', ac: 3, w: 5 },
       { id: 'raf', name: 'RAF Flight Jacket', ac: 8, w: 5, dt: { N: [0, 10] } },
       { id: 'greatcoat', name: 'Nazi Officers Great Coat', ac: 2, w: 5, skill: { inf: 5 } }
     ]
@@ -432,6 +435,15 @@
   const DEFAULT = () => ({ f: { level: 1, rank: 'Recruit', mental: 0, trait: '' }, pips: {}, tags: [], perks: [], inj: [], time: 'day' });
   let st = DEFAULT();
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.f) st = Object.assign(DEFAULT(), s); } catch (e) { /* ignore */ }
+  // older sheets kept the smocks, Baumkleid, snow suit and Battle Jerkin under Other: move them to Over the armor
+  function upgrade(s) {
+    if (!s.f.over && s.f.other && GEAR.over.some(g => g.id === s.f.other)) {
+      s.f.over = s.f.other; s.f.other = '';
+      if (s.pips) { s.pips.overC = s.pips.otherC || 0; s.pips.otherC = 0; }
+    }
+    return s;
+  }
+  upgrade(st);
   STATS.forEach(([k]) => { if (st.f['b_' + k] == null) st.f['b_' + k] = 5; });
   let saveT;
   const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* ignore */ } }, 250); };
@@ -574,7 +586,7 @@
     // equipment: AC, DT/DR, stat and skill effects
     M.gear = [];
     M.gearDt = { N: [0, 0], F: [0, 0], E: [0, 0] };
-    ['armor', 'helmet', 'other'].forEach(slot => {
+    ['armor', 'helmet', 'other', 'over'].forEach(slot => {
       const g = GEAR_BY[st.f[slot]]; if (!g) return;
       M.gear.push(g);
       if (g.ac) M.ac(g.ac, g.name);
@@ -1086,7 +1098,7 @@
       try { const j = JSON.parse(txt); s = j && j.format === FILE_TAG ? j.sheet : j; } catch (e) { s = null; }
       if (!s || typeof s !== 'object' || !s.f || typeof s.f !== 'object') { alert('This file is not a saved Sleeping Horror character sheet.'); return; }
       if (JSON.stringify(st) !== blank() && !confirm(`Replace the current sheet with “${s.f.name || file.name}”?`)) return;
-      st = Object.assign(DEFAULT(), s);
+      st = upgrade(Object.assign(DEFAULT(), s));
       STATS.forEach(([k]) => { if (st.f['b_' + k] == null) st.f['b_' + k] = 5; });
       save(); fill(); calc();
     });

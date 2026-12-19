@@ -676,7 +676,7 @@ h1,h2,h3{margin:0;font-weight:inherit}
   html.print-sheet body>:not(.print-keep),html.print-sheet .print-keep>:not(.print-keep):not(.csheet){display:none!important}
   html.print-sheet .print-keep{position:static!important;margin:0!important;padding:0!important;max-width:none!important;width:auto!important;min-height:0!important;
     background:none!important;border:0!important;box-shadow:none!important;opacity:1!important;transform:none!important;overflow:visible!important}
-  html.print-sheet .csheet{width:1250px;zoom:.59;margin:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html.print-sheet .csheet{width:1250px;zoom:.57;margin:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   html.print-sheet .cs-box{break-inside:avoid}
 }
 .csheet-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}
