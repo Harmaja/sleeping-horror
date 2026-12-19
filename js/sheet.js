@@ -957,6 +957,33 @@
     window.print();
   });
   window.addEventListener('afterprint', () => { document.documentElement.classList.remove('print-sheet'); keepPath(false); });
+  // Save / open: the whole sheet state as a .json file the player keeps and can open again to go on editing
+  const FILE_TAG = 'sleeping-horror-character-sheet';
+  const blank = () => { const d = DEFAULT(); STATS.forEach(([k]) => { d.f['b_' + k] = 5; }); return JSON.stringify(d); };
+  root.querySelectorAll('[data-act="save"]').forEach(b => b.addEventListener('click', () => {
+    const data = JSON.stringify({ format: FILE_TAG, version: 1, saved: new Date().toISOString(), sheet: st }, null, 1);
+    const name = String(st.f.name || 'character').trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'character';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+    a.download = `${name}.sheet.json`;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }));
+  const fileIn = root.querySelector('[data-act="loadfile"]');
+  root.querySelectorAll('[data-act="load"]').forEach(b => b.addEventListener('click', () => { fileIn.value = ''; fileIn.click(); }));
+  fileIn.addEventListener('change', () => {
+    const file = fileIn.files[0];
+    if (!file) return;
+    file.text().then(txt => {
+      let s;
+      try { const j = JSON.parse(txt); s = j && j.format === FILE_TAG ? j.sheet : j; } catch (e) { s = null; }
+      if (!s || typeof s !== 'object' || !s.f || typeof s.f !== 'object') { alert('This file is not a saved Sleeping Horror character sheet.'); return; }
+      if (JSON.stringify(st) !== blank() && !confirm(`Replace the current sheet with “${s.f.name || file.name}”?`)) return;
+      st = Object.assign(DEFAULT(), s);
+      STATS.forEach(([k]) => { if (st.f['b_' + k] == null) st.f['b_' + k] = 5; });
+      save(); fill(); calc();
+    });
+  });
   root.querySelectorAll('[data-act="reset"]').forEach(b => b.addEventListener('click', () => {
     if (!confirm('Clear the whole character sheet?')) return;
     st = DEFAULT();

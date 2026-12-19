@@ -322,7 +322,7 @@
   <div class="wrap csheet-wrap reveal" id="sheet">
     <div class="reader__head">
       <h2 class="label"><svg><use href="#dagger"/></svg>Character Sheet</h2>
-      <p class="reader__hint">Fill in page one of the sheet. Statistics, skills and level bonuses are calculated with the rulebook's formulas, traits and perks included. Your soldier is saved in this browser.</p>
+      <p class="reader__hint">Fill in page one of the sheet. Statistics, skills and level bonuses are calculated with the rulebook's formulas, traits and perks included. Your soldier is saved in this browser – use Save file to keep an editable copy and Open file to carry on with it later or on another device.</p>
     </div>
 
     <!-- creation console -->
@@ -355,6 +355,8 @@
         </dl>
         <div class="console__actions">
           <button type="button" class="console__btn" data-act="print">Print / PDF</button>
+          <button type="button" class="console__btn console__btn--ghost" data-act="save">Save file</button>
+          <button type="button" class="console__btn console__btn--ghost" data-act="load">Open file</button>
           <button type="button" class="console__btn console__btn--ghost" data-act="reset">Reset sheet</button>
         </div>
       </div>
@@ -469,6 +471,9 @@
       </fieldset>
     </form>
     <div class="csheet-actions">
+      <button type="button" class="console__btn console__btn--ghost" data-act="save">Save file</button>
+      <button type="button" class="console__btn console__btn--ghost" data-act="load">Open file</button>
+      <input type="file" accept=".json,application/json" data-act="loadfile" hidden>
       <button type="button" class="console__btn console__btn--ghost" data-act="reset">Reset sheet</button>
     </div>
   </div>

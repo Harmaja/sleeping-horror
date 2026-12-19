@@ -512,8 +512,8 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .tally b{color:#f0e6cf;font:400 16px/1 var(--f-type)}
 .tally b.is-neg{color:#e48a7c}
 .tally__in{width:44px;padding:3px 2px}
-.console__actions{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
-.console__actions .console__btn{flex:1}
+.console__actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.console__actions .console__btn{white-space:nowrap}
 
 /* ---- the paper sheet ---- */
 .csheet{--ink:#1d1a16;--line:#2b2721;--auto:#8e2f28;
@@ -677,7 +677,7 @@ h1,h2,h3{margin:0;font-weight:inherit}
   html.print-sheet .csheet{width:1250px;zoom:.59;margin:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   html.print-sheet .cs-box{break-inside:avoid}
 }
-.csheet-actions{display:flex;justify-content:flex-end;margin-top:18px}
+.csheet-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}
 .csheet-actions .console__btn{padding:0 22px;min-height:40px}
 .cs-gearnote{grid-column:1 / -1;margin:6px 0 0;font-size:11.5px;line-height:1.5;color:#5e574b;min-height:1em}
 .cs-gearnote .is-warn{color:var(--red-deep);font-weight:500}
