@@ -563,7 +563,7 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .cs-acbox output{font-size:30px;line-height:1;border-bottom:1px solid var(--line);min-width:56px;text-align:center;padding-bottom:4px}
 .cs-dtdr__title{font-weight:700;font-size:13.5px;margin-bottom:6px}
 .cs-dtdr__title small{font-weight:400;font-size:13px}
-.cs-dtdr__head,.cs-dtdr__row{display:grid;grid-template-columns:58px repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+.cs-dtdr__head,.cs-dtdr__row{display:grid;grid-template-columns:52px repeat(4,minmax(0,1fr));gap:6px;align-items:end}
 .cs-dtdr__head span{font-size:11.5px;color:#8a8172;text-align:center;font-weight:500}
 .cs-dtdr__row{margin-top:8px;font-size:14px}
 .cs-dtdr__pair{display:flex;align-items:flex-end;gap:2px;font:400 13px/1 var(--f-body)}
@@ -758,3 +758,6 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .sheet-page__msg a{color:var(--red-soft)}
 .sheet-page .topbar__brand,.sheet-page__back{white-space:nowrap}
 @media screen and (max-width:480px){.sheet-page .topbar__brand{letter-spacing:.22em;font-size:13px}.sheet-page__back{letter-spacing:.14em;padding:8px 10px}}
+/* DT/DR "Other": hand-typed DT and DR, styled like the computed cells */
+.cs-dtdr__pair input.cs-dtdr__in{flex:1;min-width:0;width:0;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;-moz-appearance:textfield}
+.cs-dtdr__pair input.cs-dtdr__in::-webkit-inner-spin-button,.cs-dtdr__pair input.cs-dtdr__in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}

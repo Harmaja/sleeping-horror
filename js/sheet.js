@@ -477,6 +477,9 @@
       `<span>${name}</span>` +
       `<span class="cs-dtdr__pair"><output data-o="bdt"></output>/<output data-o="bdr"></output></span>` +
       `<span class="cs-dtdr__pair"><output data-o="mdt"></output>/<output data-o="mdr"></output></span>` +
+      // Other: DT and DR typed in by hand, added on top of the armour, perks and drugs
+      `<span class="cs-dtdr__pair"><input type="number" class="cs-dtdr__in" data-k="xdt_${k}" aria-label="Other ${name} DT" title="Other ${name} DT" placeholder="0">/` +
+      `<input type="number" class="cs-dtdr__in" data-k="xdr_${k}" aria-label="Other ${name} DR %" title="Other ${name} DR %" placeholder="0%"></span>` +
       `<span class="cs-dtdr__pair"><output class="cs-total" data-o="tdt"></output>/<output class="cs-total" data-o="tdr"></output></span>`));
   });
   $('[data-k="rank"]').innerHTML = RANKS.map(([n]) => `<option value="${n}">${n}</option>`).join('');
@@ -726,8 +729,9 @@
       setMod($('[data-o="mdt"]', row), dtMod + xdt, [tip(M.dts), ...xsrc].filter(Boolean).join('\n'));
       const mdr = $('[data-o="mdr"]', row);
       mdr.textContent = xdr ? sgn(xdr) + '%' : ''; mdr.classList.toggle('is-mod', !!xdr);
-      $('[data-o="tdt"]', row).textContent = dt + dtMod + xdt;
-      $('[data-o="tdr"]', row).textContent = dr + xdr + '%';
+      const odt = Math.round(num(st.f['xdt_' + k])), odr = Math.round(num(st.f['xdr_' + k]));
+      $('[data-o="tdt"]', row).textContent = dt + dtMod + xdt + odt;
+      $('[data-o="tdr"]', row).textContent = dr + xdr + odr + '%';
     });
     // drug rows: effect text and the rulebook duration as a hint in the rounds box
     $$('[data-drug]').forEach(row => {
