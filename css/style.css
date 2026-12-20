@@ -761,3 +761,10 @@ h1,h2,h3{margin:0;font-weight:inherit}
 /* DT/DR "Other": hand-typed DT and DR, styled like the computed cells */
 .cs-dtdr__pair input.cs-dtdr__in{flex:1;min-width:0;width:0;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;-moz-appearance:textfield}
 .cs-dtdr__pair input.cs-dtdr__in::-webkit-inner-spin-button,.cs-dtdr__pair input.cs-dtdr__in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+
+/* Skill books (console, under the trait) */
+.books{margin-top:26px;padding-top:22px;border-top:1px solid rgba(199,187,160,.1)}
+.sbook{grid-template-columns:minmax(0,1fr) auto auto}
+.sbook__lvl{display:flex;gap:4px}
+.sbook__lvl .seg{padding:5px 7px;font-size:10px}
+.books__list:empty::before{content:"No skill books read yet."}

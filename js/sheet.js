@@ -287,6 +287,32 @@
   };
   const GEAR_BY = Object.fromEntries(Object.values(GEAR).flat().map(g => [g.id, g]));
 
+  // skill books from the rulebook's Skillbooks chapter (linguistic books and the occult tomes are left out:
+  // their powers are languages or unique). skill/sec = bonus; adv = the advanced level of a two-level book
+  const BOOKS = [
+    { id: 'hippocratic', name: 'The Hippocratic Oath – A Guide', kind: 'Multi-use', skill: { doc: 5 }, adv: { doc: 20 }, read: '10 h' },
+    { id: 'tech101', name: 'The Technology 101', kind: 'Multi-use', skill: { stc: 5 }, adv: { stc: 20 }, read: '10 h' },
+    { id: 'encyclopedia', name: 'Encyclopedia of Science', kind: 'Multi-use', skill: { sc: 5 }, adv: { sc: 20 }, read: '10 h' },
+    { id: 'feudal', name: 'The Feudal History of the Country', kind: 'Multi-use', skill: { inf: 10 }, read: '10 h' },
+    { id: 'commando', name: 'Commando Handbook', kind: 'Multi-use', skill: { un: 10, me: 10 }, read: '5 h' },
+    { id: 'pilotguide', name: 'Pilot’s Pocket Guide', kind: 'Multi-use', skill: { pp: 10 }, read: '10 h' },
+    { id: 'driverguide', name: 'Driver’s Pocket Guide', kind: 'Multi-use', skill: { pc: 10 }, read: '10 h' },
+    { id: 'opus', name: 'Opus of Will & Power', kind: 'Multi-use', skill: { wp: 10 }, sec: { psy: 10 }, read: '10 h' },
+    { id: 'disarming', name: 'Disarming Explosives', kind: 'Disposable', skill: { ex: 5, tr: 5 }, read: '1 h' },
+    { id: 'artillery', name: 'Field Artillery Combat Regulations', kind: 'Disposable', skill: { art: 10 }, read: '1 h' },
+    { id: 'vehiclerep', name: 'Handbook of General Vehicle Repairs', kind: 'Disposable', skill: { rep: 5, me: 5 }, read: '1 h' },
+    { id: 'terror', name: 'Terrorstreitkräfte – Terror Guide', kind: 'Disposable', skill: { sk: 10, inf: 10 }, read: '1 h', note: 'Only if the Willpower roll succeeds.' },
+    { id: 'seduction', name: 'Gentlemen and Art of Seduction', kind: 'Disposable', skill: { ba: 5 } },
+    { id: 'speeches', name: 'Vital Speeches of the Day', kind: 'Disposable', skill: { sp: 5 } },
+    { id: 'scout', name: 'Scout’s Handbook', kind: 'Disposable', skill: { od: 5 } },
+    { id: 'paramedic', name: 'A Frontline Paramedic’s Guide', kind: 'Disposable', skill: { fa: 5 } },
+    { id: 'ammo', name: 'Ability & Ammo -Magazine', kind: 'Disposable', skill: { sg: 5 } },
+    { id: 'dance', name: 'Let’s Dance -Magazine', kind: 'Disposable', skill: { un: 5, me: 5 } },
+    { id: 'barbeque', name: 'Big Boys Barbeque -Magazine', kind: 'Disposable', skill: { bg: 5 } },
+    { id: 'blast', name: 'Having a Blast -Magazine', kind: 'Disposable', skill: { th: 5 } }
+  ];
+  const BOOK_BY = Object.fromEntries(BOOKS.map(b => [b.id, b]));
+
   // weapons from the rulebook's Instruments of Death chapter
   // [name, min ST, damage, range, caliber, AP single, AP targeted, AP burst, note]   ('–' = N/A)
   const WEAPON_GROUPS = [
@@ -432,7 +458,7 @@
   const PERK = Object.fromEntries(PERKS.map(p => [p.id, p]));
 
   /* ---------- state ---------- */
-  const DEFAULT = () => ({ f: { level: 1, rank: 'Recruit', mental: 0, trait: '' }, pips: {}, tags: [], perks: [], inj: [], time: 'day' });
+  const DEFAULT = () => ({ f: { level: 1, rank: 'Recruit', mental: 0, trait: '' }, pips: {}, tags: [], perks: [], books: [], inj: [], time: 'day' });
   let st = DEFAULT();
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.f) st = Object.assign(DEFAULT(), s); } catch (e) { /* ignore */ }
   // older sheets kept the smocks, Baumkleid, snow suit and Battle Jerkin under Other: move them to Over the armor
@@ -597,6 +623,13 @@
       if (g.dt) Object.entries(g.dt).forEach(([k, [t, r]]) => { M.gearDt[k][0] += t; M.gearDt[k][1] += r; });
       if (g.stat) Object.entries(g.stat).forEach(([k, v]) => M.stat(k, v, g.name));
       if (g.skill) Object.entries(g.skill).forEach(([k, v]) => M.skill(k, v, g.name));
+    });
+    // skill books that have been read
+    st.books.forEach(e => {
+      const b = BOOK_BY[e.id]; if (!b) return;
+      const n = b.name + (b.adv ? (e.lvl === 2 ? ' (advanced)' : ' (basic)') : '');
+      Object.entries(e.lvl === 2 && b.adv ? b.adv : b.skill).forEach(([k, v]) => M.skill(k, v, n));
+      if (b.sec) Object.entries(b.sec).forEach(([k, v]) => M.sec(k, v, n));
     });
     // injuries
     st.inj.forEach(id => {
@@ -832,6 +865,7 @@
     $$('.seg').forEach(b => b.classList.toggle('is-on', b.dataset.time === st.time));
 
     drawPerks(L, M, S, K);
+    drawBooks();
     $$('.pips[data-n]').forEach(b => drawPips(b, +b.dataset.n));
   }
   function setTally(k, v) { const o = out(k); o.textContent = v; o.classList.toggle('is-neg', v < 0); }
@@ -881,7 +915,7 @@
   // the perk and trait lists are drawn as our own dropdowns: native menus (macOS) ignore option colours, so
   // dimmed perks would look the same as the ones the soldier can take. The hidden <select> still holds the value.
   // A dimmed option has class is-locked and its reason as title; a disabled one is already taken.
-  function dropdown(sel, { label, placeholder = '', input = false }) {
+  function dropdown(sel, { label, placeholder = '', input = false, taken = 'taken' }) {
     const box = el('div', { class: 'pk' });
     const btn = el('button', { type: 'button', class: 'console__select pk__btn', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-label': label });
     const list = el('ul', { class: 'pk__list', role: 'listbox', tabindex: '-1', 'aria-label': label });
@@ -903,7 +937,7 @@
         if (o.title && !locked) li.title = o.title;
         li.append(el('span', { class: 'pk__name' }, o.textContent));
         if (locked && o.title) li.append(el('span', { class: 'pk__why' }, o.title.replace(/^Needs /, '')));
-        else if (o.disabled) li.append(el('span', { class: 'pk__why' }, 'taken'));
+        else if (o.disabled) li.append(el('span', { class: 'pk__why' }, taken));
         list.append(li);
       });
     }
@@ -973,6 +1007,55 @@
   const perkDrop = dropdown(pick, { label: 'Choose a perk', placeholder: 'Choose a perk…' });
   const dimPick = perkDrop.sync;
   const traitDrop = dropdown($('[data-k="trait"]'), { label: 'Trait', input: true });
+  // skill books: pick one, Add, and the list keeps what has been read; two-level books choose Basic or Advanced
+  const bookPick = $('[data-book-pick]');
+  const bookName = (o, k) => (SKILL[k] || ({ psy: 'Psychic Resistance' })[k] || k);
+  const bookFx = (b, lvl) => {
+    const sk = lvl === 2 && b.adv ? b.adv : b.skill;
+    return [...Object.entries(sk), ...Object.entries(b.sec || {})].map(([k, v]) => `+${v}% ${bookName(b, k)}`).join(', ');
+  };
+  bookPick.innerHTML = '<option value="">Choose a skill book…</option>' +
+    ['Multi-use', 'Disposable'].map(kind => BOOKS.filter(b => b.kind === kind).map(b =>
+      `<option value="${b.id}">${b.name}</option>`).join('')).join('');
+  const bookDrop = dropdown(bookPick, { label: 'Choose a skill book', placeholder: 'Choose a skill book…', taken: 'read' });
+  function drawBooks() {
+    const have = new Set(st.books.map(e => e.id));
+    [...bookPick.options].forEach(o => {
+      const b = BOOK_BY[o.value]; if (!b) return;
+      o.disabled = have.has(b.id);
+      o.title = `${b.kind} · ${b.adv ? `Basic ${bookFx(b, 1)} / Advanced ${bookFx(b, 2)}` : bookFx(b, 1)}`;
+      o.classList.remove('is-locked');
+    });
+    if (bookPick.selectedOptions[0] && bookPick.selectedOptions[0].disabled) bookPick.value = '';
+    bookDrop.sync();
+    out('bookCount').textContent = st.books.length || '';
+    const list = out('books');
+    list.innerHTML = '';
+    st.books.forEach(e => {
+      const b = BOOK_BY[e.id]; if (!b) return;
+      const li = el('li', { class: 'perk sbook', 'data-id': b.id },
+        `<span class="perk__name">${b.name}<small>${b.kind} · ${bookFx(b, e.lvl)}${b.note ? ` · ${b.note}` : ''}</small></span>` +
+        (b.adv ? `<span class="sbook__lvl">${[[1, 'Basic'], [2, 'Advanced']].map(([n, t]) =>
+          `<button type="button" class="seg${e.lvl === n ? ' is-on' : ''}" data-lvl="${n}" title="${t}: ${bookFx(b, n)}">${t}</button>`).join('')}</span>` : '<span></span>') +
+        `<button type="button" class="perk__x" data-f="x" aria-label="Remove ${b.name}">×</button>`);
+      list.append(li);
+    });
+  }
+  $('[data-book-add]').addEventListener('click', () => {
+    const id = bookPick.value; if (!id || st.books.some(e => e.id === id)) return;
+    st.books.push({ id, lvl: 1 });
+    bookPick.value = '';
+    save(); calc();
+  });
+  out('books').addEventListener('click', ev => {
+    const li = ev.target.closest('.sbook'); if (!li) return;
+    const e = st.books.find(x => x.id === li.dataset.id); if (!e) return;
+    const s = ev.target.closest('[data-lvl]');
+    if (s) e.lvl = +s.dataset.lvl;
+    else if (ev.target.closest('[data-f="x"]')) st.books = st.books.filter(x => x !== e);
+    else return;
+    settle();
+  });
   // requirements: checked against totals, without the perk's own bonus
   function checkReq(p, e, L, M, S, K) {
     const r = p.req, miss = [];
@@ -1056,7 +1139,7 @@
   }
   root.addEventListener('change', ev => {   // tidy numbers when a field is left
     const i = ev.target;
-    if (i === pick) return;   // choosing a perk changes nothing until Add
+    if (i === pick || i === bookPick) return;   // choosing a perk or a book changes nothing until Add
     if (i.dataset && i.dataset.k && i.type === 'number') {
       if (/^b_/.test(i.dataset.k)) i.value = st.f[i.dataset.k] = Math.max(1, Math.min(10, Math.round(num(i.value, 5))));
       if (i.dataset.k === 'level') i.value = st.f.level = Math.max(1, Math.round(num(i.value, 1)));
