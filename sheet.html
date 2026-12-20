@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character Sheet – Sleeping Horror</title>
+<meta name="description" content="Fillable character sheet for Sleeping Horror, an alternate WW2 extension for the Fallout PnP roleplaying game.">
+<meta property="og:title" content="Character Sheet – Sleeping Horror">
+<meta property="og:description" content="Fill in your soldier: statistics, skills, traits, perks and gear are calculated with the rulebook's formulas.">
+<meta property="og:image" content="assets/img/sas-emblem.png">
+<meta name="theme-color" content="#14150f">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Condensed:wght@300;400;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body class="sheet-page">
+
+<!--
+  The character sheet on its own page. The sheet itself is NOT copied here: it is read from
+  index.html (the #sheet block and its SVG symbols) and then js/sheet.js runs on it, so the sheet
+  only ever needs to be edited in index.html. Both pages share the soldier saved in the browser.
+-->
+<header class="topbar is-visible">
+  <a class="topbar__brand" href="index.html"><img src="assets/img/sas-emblem.png" alt="" width="18" height="27"> Sleeping Horror</a>
+  <a class="topbar__cta sheet-page__back" href="index.html">← Main site</a>
+</header>
+
+<main class="sec sec--rust sheet-page__main">
+  <div class="rivets rivets--top"></div>
+  <div class="wrap sheet-page__slot" id="sheet-slot">
+    <p class="sheet-page__msg">Loading the character sheet…</p>
+  </div>
+  <div class="rivets rivets--bottom"></div>
+</main>
+
+<footer class="footer">
+  <img src="assets/img/sas-emblem.png" alt="" width="34" height="51">
+  <p class="footer__motto">Who Dares Wins</p>
+  <p>Sleeping Horror is an unofficial, non-commercial fan extension for the Fallout PnP 2.0/3.0 roleplaying game. Not affiliated with Bethesda Softworks or any rights holder.</p>
+</footer>
+
+<script>
+(() => {
+  const slot = document.getElementById('sheet-slot');
+  fetch('index.html', { cache: 'no-cache' })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(html => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const sheet = doc.getElementById('sheet');
+      if (!sheet) throw new Error('no sheet');
+      doc.querySelectorAll('body > svg').forEach(svg => document.body.prepend(document.importNode(svg, true)));
+      sheet.classList.remove('reveal');
+      slot.replaceWith(document.importNode(sheet, true));
+      const s = document.createElement('script');
+      s.src = 'js/sheet.js';
+      document.body.append(s);
+    })
+    .catch(() => {
+      slot.innerHTML = '<p class="sheet-page__msg">The character sheet could not be loaded. ' +
+        '<a href="index.html#sheet">Open it on the main page.</a></p>';
+    });
+})();
+</script>
+</body>
+</html>

@@ -748,3 +748,13 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .pk__name{min-width:0}
 .pk__why{margin-left:auto;text-align:right;font-size:11px;letter-spacing:.02em;color:#5f584b}
 .pk__opt.is-locked .pk__why{color:#8a5a4a}
+
+/* Character sheet on its own page (sheet.html) */
+.sheet-page .topbar{transform:none}
+.sheet-page__back{font:500 11px/1 var(--f-body);letter-spacing:.26em;text-transform:uppercase;text-decoration:none}
+.sheet-page__main{min-height:calc(100vh - 200px);padding-top:clamp(96px,9vw,130px)}
+.sheet-page .csheet-wrap{margin-top:0;padding-top:0;border-top:0}
+.sheet-page__msg{text-align:center;color:var(--tan-soft);font-size:14px;padding:80px 0}
+.sheet-page__msg a{color:var(--red-soft)}
+.sheet-page .topbar__brand,.sheet-page__back{white-space:nowrap}
+@media screen and (max-width:480px){.sheet-page .topbar__brand{letter-spacing:.22em;font-size:13px}.sheet-page__back{letter-spacing:.14em;padding:8px 10px}}
