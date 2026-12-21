@@ -835,7 +835,7 @@
     const spLvl = 5 + 2 * S.IN + sum(M.spls);
     out('spLvl').textContent = spLvl;
     out('spLvl').title = ['5 + 2×IN', tip(M.spls)].filter(Boolean).join('\n');
-    const spTotal = (L - 1) * spLvl + sum(M.sps);
+    const spTotal = L * spLvl + sum(M.sps);
     out('spTotal').textContent = spTotal;
     spState = { total: spTotal, spent };
     setTally('spLeft', Math.max(0, spTotal - spent));
