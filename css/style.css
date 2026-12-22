@@ -628,7 +628,7 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .tag:disabled{cursor:not-allowed;opacity:.35}
 .tag.is-free{border-color:var(--red-deep)}
 .cs-foot{font-size:11px;line-height:1.5;color:#5e574b;margin:14px 0 0}
-.cs-sname{display:inline-block;min-width:0}
+.cs-sname{min-width:0}
 
 @media (max-width:1100px){
   .console{grid-template-columns:1fr 1fr}
@@ -770,3 +770,13 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .books__list:empty::before{content:"No skill books read yet."}
 .earned__list:empty::before{content:"None earned yet."}
 @media (max-width:640px){.earned__list .sbook__lvl{grid-column:1 / -1;grid-row:2}.earned__list .sbook__lvl:empty{display:none}.earned__list .perk__x{grid-column:3;grid-row:1}}
+/* rows share one text baseline; an empty value still gets a line so its underline stays level with the others */
+.cs-table td{vertical-align:baseline;padding-top:4px;padding-bottom:4px}
+.cs-table--skills td{padding-top:3.2px;padding-bottom:3.2px}
+.cs-table td.cs-sname{text-align:left}
+.cs-table .cs-mp td{vertical-align:middle}
+.cs-table td output:empty::before{content:"\200b"}
+/* condition circles: centred on the letters beside them, not on the bottom of the row */
+.cs-line>.pips{margin-bottom:3px}
+.cs-gear .pips{position:relative;top:-2.4px}
+.tag{top:-.5px}
