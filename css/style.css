@@ -780,3 +780,4 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .cs-line>.pips{margin-bottom:3px}
 .cs-gear .pips{position:relative;top:-2.4px}
 .tag{top:-.5px}
+.perk-add .console__btn:disabled{opacity:.4;cursor:not-allowed;background:none}

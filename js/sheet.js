@@ -500,6 +500,11 @@
       s.f.over = s.f.other; s.f.other = '';
       if (s.pips) { s.pips.overC = s.pips.otherC || 0; s.pips.otherC = 0; }
     }
+    // drop entries the sheet doesn't know: they would count but could not be seen or removed
+    const known = (list, by) => (Array.isArray(list) ? list : []).filter((e, i, a) => e && by[e.id] && a.findIndex(x => x && x.id === e.id) === i);
+    s.perks = known(s.perks, PERK).map(e => ({ ...e, rank: Math.max(1, Math.min(PERK[e.id].ranks, Math.round(e.rank) || 1)), at: Math.max(1, Math.round(e.at) || 1) }));
+    s.earned = known(s.earned, EARNED_BY);
+    s.books = known(s.books, BOOK_BY);
     return s;
   }
   upgrade(st);
@@ -1028,6 +1033,8 @@
       btn.classList.toggle('is-locked', locked);
       btn.textContent = o && !(placeholder && o.value === '') ? o.textContent : placeholder || (o ? o.textContent : '');
       btn.title = o && o.title || '';
+      const add = sel.matches('.perk-add > *') && sel.parentElement.querySelector('.console__btn');   // nothing chosen, nothing to add
+      if (add) add.disabled = !sel.value;
       if (!list.hidden) render();
     }
     btn.addEventListener('click', () => (list.hidden ? open() : close()));
@@ -1182,12 +1189,15 @@
     return miss.length ? 'Needs ' + miss.join(', ') : '';
   }
   $('[data-perk-add]').addEventListener('click', () => {
-    const id = pick.value; if (!id) return;
+    const id = pick.value; if (!PERK[id]) return;
     const p = PERK[id], e = st.perks.find(x => x.id === id);
     if (e) { if (e.rank < p.ranks) e.rank++; }
     else st.perks.push({ id, rank: 1, at: Math.max(1, Math.round(num(st.f.level, 1))) });
+    pick.value = '';   // the next Add needs a new choice
     save(); calc();
   });
+  // removing works on the first click even when a field in the row was just edited (leaving it would redraw the list)
+  root.addEventListener('mousedown', ev => { if (ev.target.closest('.perk__x')) ev.preventDefault(); });
   out('perks').addEventListener('change', ev => {
     const li = ev.target.closest('.perk'); if (!li) return;
     const e = st.perks.find(x => x.id === li.dataset.id); if (!e) return;
