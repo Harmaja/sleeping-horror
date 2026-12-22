@@ -491,7 +491,7 @@
   const PERK = Object.fromEntries(PERKS.map(p => [p.id, p]));
 
   /* ---------- state ---------- */
-  const DEFAULT = () => ({ f: { level: 1, rank: 'Recruit', mental: 0, trait: '' }, pips: {}, tags: [], perks: [], earned: [], books: [], inj: [], time: 'day' });
+  const DEFAULT = () => ({ f: { level: 1, rank: 'Recruit', mental: 0, trait: '' }, pips: {}, tags: [], perks: [], earned: [], books: [], inj: [], xsp: 0, time: 'day' });
   let st = DEFAULT();
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.f) st = Object.assign(DEFAULT(), s); } catch (e) { /* ignore */ }
   // older sheets kept the smocks, Baumkleid, snow suit and Battle Jerkin under Other: move them to Over the armor
@@ -503,6 +503,7 @@
     // drop entries the sheet doesn't know: they would count but could not be seen or removed
     const known = (list, by) => (Array.isArray(list) ? list : []).filter((e, i, a) => e && by[e.id] && a.findIndex(x => x && x.id === e.id) === i);
     s.perks = known(s.perks, PERK).map(e => ({ ...e, rank: Math.max(1, Math.min(PERK[e.id].ranks, Math.round(e.rank) || 1)), at: Math.max(1, Math.round(e.at) || 1) }));
+    s.xsp = Math.max(0, Math.round(s.xsp) || 0);
     s.earned = known(s.earned, EARNED_BY);
     s.books = known(s.books, BOOK_BY);
     return s;
@@ -891,7 +892,9 @@
     const spLvl = 5 + 2 * S.IN + sum(M.spls);
     out('spLvl').textContent = spLvl;
     out('spLvl').title = ['5 + 2×IN', tip(M.spls)].filter(Boolean).join('\n');
-    const spTotal = L * spLvl + sum(M.sps);
+    const spTotal = L * spLvl + sum(M.sps) + st.xsp;
+    out('xspSum').hidden = !st.xsp;
+    out('xspSum').innerHTML = st.xsp ? `+${st.xsp} added<button type="button" class="perk__x" data-xsp-x aria-label="Remove the added skill points">×</button>` : '';
     out('spTotal').textContent = spTotal;
     spState = { total: spTotal, spent };
     setTally('spLeft', Math.max(0, spTotal - spent));
@@ -1166,6 +1169,18 @@
     else return;
     settle();
   });
+  // background and training skill points: a typed amount is released to the character on Add
+  const xspIn = $('[data-xsp-in]'), xspAdd = $('[data-xsp-add]');
+  const xspTidy = () => { xspIn.value = xspIn.value.replace(/\D/g, '').slice(0, 2); xspAdd.disabled = !+xspIn.value; };
+  xspIn.addEventListener('input', xspTidy);
+  xspIn.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); xspAdd.click(); } });
+  xspAdd.addEventListener('click', () => {
+    const n = +xspIn.value; if (!n) return;
+    st.xsp += n;
+    xspIn.value = ''; xspTidy();
+    save(); calc();
+  });
+  out('xspSum').addEventListener('click', ev => { if (ev.target.closest('[data-xsp-x]')) { st.xsp = 0; settle(); } });
   // requirements: checked against totals, without the perk's own bonus
   function checkReq(p, e, L, M, S, K) {
     const r = p.req, miss = [];

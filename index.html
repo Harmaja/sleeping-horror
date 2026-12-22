@@ -369,6 +369,14 @@
           <div><dt>Perks</dt><dd><b data-out="perkLeft"></b> left · one every <span data-out="perkEvery"></span> levels</dd></div>
           <div><dt>Next level at</dt><dd><b data-out="nextXp"></b> XP</dd></div>
         </dl>
+        <div class="xsp">
+          <label class="xsp__label" for="xsp">Background and training skillpoints</label>
+          <div class="xsp__row">
+            <input id="xsp" class="xsp__in" type="text" inputmode="numeric" maxlength="2" autocomplete="off" data-xsp-in>
+            <button type="button" class="console__btn" data-xsp-add disabled>Add</button>
+            <span class="xsp__sum" data-out="xspSum" hidden></span>
+          </div>
+        </div>
         <div class="console__actions">
           <button type="button" class="console__btn" data-act="print">Print / PDF</button>
           <button type="button" class="console__btn console__btn--ghost" data-act="save">Save file</button>
