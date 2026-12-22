@@ -768,3 +768,5 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .sbook__lvl{display:flex;gap:4px}
 .sbook__lvl .seg{padding:5px 7px;font-size:10px}
 .books__list:empty::before{content:"No skill books read yet."}
+.earned__list:empty::before{content:"None earned yet."}
+@media (max-width:640px){.earned__list .sbook__lvl{grid-column:1 / -1;grid-row:2}.earned__list .sbook__lvl:empty{display:none}.earned__list .perk__x{grid-column:3;grid-row:1}}

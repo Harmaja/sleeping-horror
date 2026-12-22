@@ -272,11 +272,11 @@
       <h2 class="label"><svg><use href="#dagger"/></svg>Material Download</h2>
 
       <h3 class="dl-title">The Commando Pocket Book</h3>
-      <p class="dl-text">A 158-page supplement for the Fallout 3.0 PnP rulebook. It includes new factions, equipment, skill books, and key NPCs, as well as clarifications on unarmed combat attacks, new vehicles, and a host of cosmic monsters.</p>
+      <p class="dl-text">A 162-page supplement for the Fallout 3.0 PnP rulebook. It includes new factions, equipment, skill books, and key NPCs, as well as clarifications on unarmed combat attacks, new vehicles, and a host of cosmic monsters.</p>
       <div class="dl-actions">
         <a class="btn btn--dl" href="downloads/rulebook/fallout_WWII_extension_rulebook_v1.0.pdf" download>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9m0 0L4.5 6.5M8 10l3.5-3.5M2 13h12" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-          Download PDF <small>166 MB</small>
+          Download PDF <small>169 MB</small>
         </a>
         <a class="btn btn--ghost" href="downloads/rulebook/fallout_WWII_extension_character_sheets.pdf" download>Character Sheets <small>PDF · 3 p. · 5 MB</small></a>
       </div>
@@ -284,7 +284,7 @@
   </div>
 
   <!-- ============ READ ONLINE: flip-book of the rulebook ============
-       Pages are pre-rendered images in assets/book/p001.jpg … p158.jpg.
+       Pages are pre-rendered images in assets/book/p001.jpg … p162.jpg.
        If the PDF changes, re-render the pages and update data-pages. -->
   <div class="wrap reader reveal" id="read">
     <div class="reader__head">
@@ -292,7 +292,7 @@
       <p class="reader__hint">Leaf through the Commando Pocket Book. Click a page, swipe or use the arrow keys to turn.</p>
     </div>
     <div class="reader__stage">
-      <div class="book" data-pages="158" data-src="assets/book/p{n}.jpg" tabindex="0" aria-roledescription="flip book" aria-label="The Commando Pocket Book">
+      <div class="book" data-pages="162" data-src="assets/book/p{n}.jpg" tabindex="0" aria-roledescription="flip book" aria-label="The Commando Pocket Book">
         <div class="book__inner">
           <div class="book__stack book__stack--l"></div>
           <div class="book__stack book__stack--r"></div>
@@ -352,6 +352,14 @@
           <button type="button" class="console__btn" data-perk-add>Add</button>
         </div>
         <ul class="perks" data-out="perks"></ul>
+        <div class="books">
+          <h3 class="console__title">Karmic &amp; honorary perks <span class="console__count" data-out="earnedCount"></span></h3>
+          <div class="perk-add">
+            <select class="console__select" data-earned-pick aria-label="Choose a karmic or honorary perk"></select>
+            <button type="button" class="console__btn" data-earned-add>Add</button>
+          </div>
+          <ul class="perks earned__list" data-out="earned"></ul>
+        </div>
       </div>
       <div class="console__col console__col--tally">
         <h3 class="console__title">Field Tally</h3>

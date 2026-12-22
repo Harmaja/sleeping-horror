@@ -253,6 +253,39 @@
     ['Military Monkey', 6, 1, { EN: 7, ST: 6 }, 'Climbing difficulties eased by 3 AG.'],
     ['Fortress of Serenity', 9, 1, { IT: 5, s: { wp: 60 } }, '+20% Psychic Resistance, +2 mental points.', (M, r, e, n) => { M.sec('psy', 20, n); M.mp(2, n); }]
   ];
+  // karmic and honorary perks (rulebook pages 46–49): earned in play, so they never use up the perks from levels.
+  // stat/skill/sec = bonus, dt = {N|F|E: [DT, DR%]}; tiers = the three d100 roll results, on = only while switched on
+  const EARNED = [
+    { id: 'blood-frenzy', name: 'Blood Frenzy', on: true, text: 'Below 50% HP: +3 Melee Damage and DT/DR 1/10 against normal damage.', sec: { melee: 3 }, dt: { N: [1, 10] } },
+    { id: 'whatever-it-may-require', name: 'Whatever It May Require', karma: -50, req: 'Karma −50, an innocent person died because of you', text: '+10% Speech.', skill: { sp: 10 } },
+    { id: 'cursed', name: 'Cursed', text: '−1 Luck when avoiding bullets, mines or random mishaps.' },
+    { id: 'doppelganger', name: 'Doppelgänger', tiers: ['inf', 'ba', 'st'] },
+    { id: 'baba-yaga', name: 'Baba Yaga', tiers: ['un', 'sn', 'th'] },
+    { id: 'violent-nerd', name: 'Violent Nerd', tiers: ['ex', 'sc', ['stc', 'art']] },
+    { id: 'tactician-of-scorched-earth', name: 'Tactician of Scorched Earth', req: 'over 10 deaths by fire in one battle', text: '+5% Big Guns, +2 fire damage.', skill: { bg: 5 } },
+    { id: 'make-things-click', name: 'Make Things Click', tiers: ['ex', 'od', 'tr'] },
+    { id: 'the-second-coming', name: 'The Second Coming', req: 'an unexpected near-death experience', text: '+10% Willpower.', skill: { wp: 10 } },
+    { id: 'not-on-my-watch', name: 'Not on My Watch', text: '+1 AC for the other players (not NPCs), DT/DR 1/10 against explosive damage.', dt: { E: [1, 10] } },
+    { id: 'sadist', name: 'Sadist', text: '+10% Psychic Resistance and Melee Weapons. Bonus trait: Bloody Mess.', skill: { me: 10 }, sec: { psy: 10 } },
+    { id: 'knuckle-negotiator', name: 'Knuckle-Negotiator', text: '+20% Unarmed, DT/DR 1/0 against normal damage.', skill: { un: 20 }, dt: { N: [1, 0] } },
+    { id: 'war-criminal', name: 'War Criminal', text: '+10% Willpower, +1 Critical Chance, −1 CH.', stat: { CH: -1 }, skill: { wp: 10 }, sec: { crit: 1 } },
+    { id: 'minesweeper', name: 'Minesweeper', req: 'survived 5 mines or traps you set off yourself', text: '+5% Traps, +1 Healing Rate, DT/DR 2/10 against explosive damage.', skill: { tr: 5 }, sec: { hr: 1 }, dt: { E: [2, 10] } },
+    { id: 'guardian-angel', name: 'Guardian Angel', req: 'saved a teammate below zero HP 5 times', text: '+10% First Aid; it heals 3 HP more and takes 3 minutes less (at least 1).', skill: { fa: 10 } },
+    { id: 'cornered-animal', name: 'Cornered Animal', on: true, text: 'Life-threatening close combat against three times as many enemies: +2 AP and +5 Melee Damage for 1d10 rounds.', sec: { ap: 2, melee: 5 } },
+    { id: 'overwatch', name: 'Overwatch', text: '+30 hexes to rifle range, targeted shots cost 1 AP less.' },
+    { id: 'victoria-cross', medal: true, name: 'Victoria Cross', text: '+2 CH, +20% Speech and Willpower.', stat: { CH: 2 }, skill: { sp: 20, wp: 20 } },
+    { id: 'military-medal', medal: true, name: 'Military Medal', text: '+10% Willpower, +5% Speech.', skill: { wp: 10, sp: 5 } },
+    { id: 'george-cross', medal: true, name: 'George Cross', text: '+1 CH, +10% Speech and Willpower.', stat: { CH: 1 }, skill: { sp: 10, wp: 10 } },
+    { id: 'oak-leaf-of-honor', medal: true, name: 'Oak Leaf of Honor', text: '+5% Psychic Resistance and Speech.', skill: { sp: 5 }, sec: { psy: 5 } },
+    { id: 'distinguished-service-order', medal: true, name: 'Distinguished Service Order Medal', text: '+1 CH, +10% Artillery.', stat: { CH: 1 }, skill: { art: 10 } },
+    { id: 'star-of-the-silent-war', medal: true, name: 'Star of the Silent War', text: '+1 IT, +10% Willpower.', stat: { IT: 1 }, skill: { wp: 10 } },
+    { id: 'military-cross', medal: true, name: 'Military Cross', text: '+1 CH, DT/DR 1/0 against normal damage.', stat: { CH: 1 }, dt: { N: [1, 0] } },
+    { id: 'france-and-germany-star', medal: true, name: 'France and Germany Star', text: '+5% Speech.', skill: { sp: 5 } },
+    { id: 'crest-of-ultimate-sacrifice', medal: true, name: 'Crest of Ultimate Sacrifice', req: 'survived the merge', text: '+2 IT, −2 CH, +20% Psychic Resistance, +40% Infiltration.', stat: { IT: 2, CH: -2 }, skill: { inf: 40 }, sec: { psy: 20 } }
+  ];
+  const EARNED_BY = Object.fromEntries(EARNED.map(p => [p.id, p]));
+  const tierSkills = (p, n) => p.tiers.slice(0, n).flat();
+
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   // equipment from the rulebook's Light Armor and Heavy Armor pages
   // ac, w = weight (lbs), st = minimum ST, dt = {N|F|E: [DT, DR%]}, stat/skill = modifiers, note = special
@@ -458,7 +491,7 @@
   const PERK = Object.fromEntries(PERKS.map(p => [p.id, p]));
 
   /* ---------- state ---------- */
-  const DEFAULT = () => ({ f: { level: 1, rank: 'Recruit', mental: 0, trait: '' }, pips: {}, tags: [], perks: [], books: [], inj: [], time: 'day' });
+  const DEFAULT = () => ({ f: { level: 1, rank: 'Recruit', mental: 0, trait: '' }, pips: {}, tags: [], perks: [], earned: [], books: [], inj: [], time: 'day' });
   let st = DEFAULT();
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.f) st = Object.assign(DEFAULT(), s); } catch (e) { /* ignore */ }
   // older sheets kept the smocks, Baumkleid, snow suit and Battle Jerkin under Other: move them to Over the armor
@@ -631,6 +664,23 @@
       Object.entries(e.lvl === 2 && b.adv ? b.adv : b.skill).forEach(([k, v]) => M.skill(k, v, n));
       if (b.sec) Object.entries(b.sec).forEach(([k, v]) => M.sec(k, v, n));
     });
+    // karmic and honorary perks. Medals: overlapping benefits don't add up, the best one counts (penalties always apply)
+    M.earnDt = { N: [], F: [], E: [] };
+    const best = {};
+    st.earned.forEach(e => {
+      const p = EARNED_BY[e.id]; if (!p || (p.on && !e.on)) return;
+      const give = (kind, k, v, put) => {
+        if (!p.medal || v < 0) { put(v, p.name); return; }
+        const b = best[kind + k];
+        if (!b || v > b[0]) best[kind + k] = [v, p.name, put];
+      };
+      const skill = p.tiers ? Object.fromEntries(tierSkills(p, e.tier || 1).map(k => [k, 5])) : p.skill;
+      Object.entries(p.stat || {}).forEach(([k, v]) => give('stat', k, v, (x, n) => M.stat(k, x, n)));
+      Object.entries(skill || {}).forEach(([k, v]) => give('skill', k, v, (x, n) => M.skill(k, x, n)));
+      Object.entries(p.sec || {}).forEach(([k, v]) => give('sec', k, v, (x, n) => M.sec(k, x, n)));
+      Object.entries(p.dt || {}).forEach(([k, [t, r]]) => M.earnDt[k].push([t, r, p.name]));   // only one medal has DT
+    });
+    Object.values(best).forEach(([v, n, put]) => put(v, n));
     // injuries
     st.inj.forEach(id => {
       const x = INJ_BY[id]; if (!x) return;
@@ -756,7 +806,8 @@
     $$('[data-dt]').forEach(row => {
       const k = row.dataset.dt, [dt, dr] = M.gearDt[k];
       // drugs (D-IX) only protect against Normal damage
-      const [xdt, xdr, xsrc] = k === 'N' ? M.drugDt : [0, 0, []];
+      let [xdt, xdr, xsrc] = k === 'N' ? M.drugDt : [0, 0, []];
+      M.earnDt[k].forEach(([t, r, n]) => { xdt += t; xdr += r; xsrc = [...xsrc, `${n} ${t}/${r}%`]; });
       $('[data-o="bdt"]', row).textContent = dt;
       $('[data-o="bdr"]', row).textContent = dr + '%';
       setMod($('[data-o="mdt"]', row), dtMod + xdt, [tip(M.dts), ...xsrc].filter(Boolean).join('\n'));
@@ -865,6 +916,7 @@
     $$('.seg').forEach(b => b.classList.toggle('is-on', b.dataset.time === st.time));
 
     drawPerks(L, M, S, K);
+    drawEarned();
     drawBooks();
     $$('.pips[data-n]').forEach(b => drawPips(b, +b.dataset.n));
   }
@@ -1056,6 +1108,57 @@
     else return;
     settle();
   });
+  // karmic and honorary perks: earned, so no level or rank; three-roll perks choose the d100 total, situational ones On/Off
+  const earnPick = $('[data-earned-pick]');
+  const earnText = (p, tier) => (p.tiers ? `+5% ${tierSkills(p, tier).map(k => SKILL[k]).join(' · ')}.` : p.text);
+  const earnKind = p => (p.medal ? 'Honorary' : 'Karmic');
+  const earnMiss = p => (p.karma && num(st.f.karma, Infinity) > p.karma ? `Needs Karma ${String(p.karma).replace('-', '−')} or less` : '');
+  earnPick.innerHTML = '<option value="">Choose an earned perk…</option>' +
+    EARNED.map(p => `<option value="${p.id}">${p.name} · ${earnKind(p)}</option>`).join('');
+  const earnDrop = dropdown(earnPick, { label: 'Choose a karmic or honorary perk', placeholder: 'Choose an earned perk…', taken: 'earned' });
+  const ROLLS = ['0–100', '101–200', '201–300'];
+  function drawEarned() {
+    const have = new Set(st.earned.map(e => e.id));
+    [...earnPick.options].forEach(o => {
+      const p = EARNED_BY[o.value]; if (!p) return;
+      o.disabled = have.has(p.id);
+      const miss = o.disabled ? '' : earnMiss(p);
+      o.classList.toggle('is-locked', !!miss);
+      o.title = miss || (p.req ? `Requires: ${p.req}. ` : '') + (p.tiers ? 'Three d100 rolls combined: ' + earnText(p, 3) : p.text);
+    });
+    if (earnPick.selectedOptions[0] && earnPick.selectedOptions[0].disabled) earnPick.value = '';
+    earnDrop.sync();
+    out('earnedCount').textContent = st.earned.length || '';
+    const list = out('earned');
+    list.innerHTML = '';
+    st.earned.forEach(e => {
+      const p = EARNED_BY[e.id]; if (!p) return;
+      const miss = earnMiss(p), tier = e.tier || 1;
+      const segs = p.tiers ? ROLLS.map((t, i) => [`data-tier="${i + 1}"`, t, tier === i + 1, earnText(p, i + 1)])
+        : p.on ? [['data-on="0"', 'Off', !e.on, 'Not in effect'], ['data-on="1"', 'On', !!e.on, 'In effect now']] : [];
+      list.append(el('li', { class: 'perk sbook', 'data-id': p.id },
+        `<span class="perk__name">${p.name}<small>${earnKind(p)} · ${earnText(p, tier)}</small>${miss ? `<span class="perk__warn">⚠ ${miss}</span>` : ''}</span>` +
+        `<span class="sbook__lvl">${segs.map(([d, t, on, tt]) =>
+          `<button type="button" class="seg${on ? ' is-on' : ''}" ${d} aria-pressed="${on}" title="${tt}">${t}</button>`).join('')}</span>` +
+        `<button type="button" class="perk__x" data-f="x" aria-label="Remove ${p.name}">×</button>`));
+    });
+  }
+  $('[data-earned-add]').addEventListener('click', () => {
+    const id = earnPick.value; if (!id || st.earned.some(e => e.id === id)) return;
+    st.earned.push(EARNED_BY[id].tiers ? { id, tier: 1 } : { id });
+    earnPick.value = '';
+    save(); calc();
+  });
+  out('earned').addEventListener('click', ev => {
+    const li = ev.target.closest('.sbook'); if (!li) return;
+    const e = st.earned.find(x => x.id === li.dataset.id); if (!e) return;
+    const t = ev.target.closest('[data-tier]'), o = ev.target.closest('[data-on]');
+    if (t) e.tier = +t.dataset.tier;
+    else if (o) e.on = o.dataset.on === '1';
+    else if (ev.target.closest('[data-f="x"]')) st.earned = st.earned.filter(x => x !== e);
+    else return;
+    settle();
+  });
   // requirements: checked against totals, without the perk's own bonus
   function checkReq(p, e, L, M, S, K) {
     const r = p.req, miss = [];
@@ -1139,7 +1242,7 @@
   }
   root.addEventListener('change', ev => {   // tidy numbers when a field is left
     const i = ev.target;
-    if (i === pick || i === bookPick) return;   // choosing a perk or a book changes nothing until Add
+    if (i === pick || i === bookPick || i === earnPick) return;   // choosing a perk or a book changes nothing until Add
     if (i.dataset && i.dataset.k && i.type === 'number') {
       if (/^b_/.test(i.dataset.k)) i.value = st.f[i.dataset.k] = Math.max(1, Math.min(10, Math.round(num(i.value, 5))));
       if (i.dataset.k === 'level') i.value = st.f.level = Math.max(1, Math.round(num(i.value, 1)));
