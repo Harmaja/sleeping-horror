@@ -294,15 +294,13 @@
     <div class="reader__stage">
       <div class="book" data-pages="162" data-src="assets/book/p{n}.jpg" tabindex="0" aria-roledescription="flip book" aria-label="The Commando Pocket Book">
         <div class="book__inner">
+          <div class="book__shadow book__shadow--l"></div>
+          <div class="book__shadow book__shadow--r"></div>
           <div class="book__stack book__stack--l"></div>
           <div class="book__stack book__stack--r"></div>
           <div class="book__page book__page--l"><img alt="" draggable="false"></div>
           <div class="book__page book__page--r"><img alt="" draggable="false"></div>
-          <div class="book__gutter"></div>
-          <div class="leaf" hidden>
-            <div class="leaf__face leaf__face--front"><img alt="" draggable="false"></div>
-            <div class="leaf__face leaf__face--back"><img alt="" draggable="false"></div>
-          </div>
+          <canvas class="leaf" aria-hidden="true" hidden></canvas>
         </div>
       </div>
       <button class="reader__arrow reader__arrow--prev" type="button" aria-label="Previous page"><svg viewBox="0 0 16 16"><path d="M10.5 2.5 5 8l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
