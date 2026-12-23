@@ -254,7 +254,7 @@
     ['Fortress of Serenity', 9, 1, { IT: 5, s: { wp: 60 } }, '+20% Psychic Resistance, +2 mental points.', (M, r, e, n) => { M.sec('psy', 20, n); M.mp(2, n); }]
   ];
   // karmic and honorary perks (rulebook pages 46–49): earned in play, so they never use up the perks from levels.
-  // stat/skill/sec = bonus, dt = {N|F|E: [DT, DR%]}; tiers = the three d100 roll results, on = only while switched on
+  // stat/skill/sec = bonus, dt = {N|F|E: [DT, DR%]}; tiers = Level 1–3 (d100 total 0–100, 101–200, 201–300), on = only while switched on
   const EARNED = [
     { id: 'blood-frenzy', name: 'Blood Frenzy', on: true, text: 'Below 50% HP: +3 Melee Damage and DT/DR 1/10 against normal damage.', sec: { melee: 3 }, dt: { N: [1, 10] } },
     { id: 'whatever-it-may-require', name: 'Whatever It May Require', karma: -50, req: 'Karma −50, an innocent person died because of you', text: '+10% Speech.', skill: { sp: 10 } },
@@ -1118,7 +1118,7 @@
     else return;
     settle();
   });
-  // karmic and honorary perks: earned, so no level or rank; three-roll perks choose the d100 total, situational ones On/Off
+  // karmic and honorary perks: earned, so no level or rank; tiered perks choose Level 1–3, situational ones On/Off
   const earnPick = $('[data-earned-pick]');
   const earnText = (p, tier) => (p.tiers ? `+5% ${tierSkills(p, tier).map(k => SKILL[k]).join(' · ')}.` : p.text);
   const earnKind = p => (p.medal ? 'Honorary' : 'Karmic');
@@ -1126,7 +1126,7 @@
   earnPick.innerHTML = '<option value="">Choose an earned perk…</option>' +
     EARNED.map(p => `<option value="${p.id}">${p.name} · ${earnKind(p)}</option>`).join('');
   const earnDrop = dropdown(earnPick, { label: 'Choose a karmic or honorary perk', placeholder: 'Choose an earned perk…', taken: 'earned' });
-  const ROLLS = ['0–100', '101–200', '201–300'];
+  const LEVELS = ['Level 1', 'Level 2', 'Level 3'];
   function drawEarned() {
     const have = new Set(st.earned.map(e => e.id));
     [...earnPick.options].forEach(o => {
@@ -1134,7 +1134,7 @@
       o.disabled = have.has(p.id);
       const miss = o.disabled ? '' : earnMiss(p);
       o.classList.toggle('is-locked', !!miss);
-      o.title = miss || (p.req ? `Requires: ${p.req}. ` : '') + (p.tiers ? 'Three d100 rolls combined: ' + earnText(p, 3) : p.text);
+      o.title = miss || (p.req ? `Requires: ${p.req}. ` : '') + (p.tiers ? 'Level 3: ' + earnText(p, 3) : p.text);
     });
     if (earnPick.selectedOptions[0] && earnPick.selectedOptions[0].disabled) earnPick.value = '';
     earnDrop.sync();
@@ -1144,7 +1144,7 @@
     st.earned.forEach(e => {
       const p = EARNED_BY[e.id]; if (!p) return;
       const miss = earnMiss(p), tier = e.tier || 1;
-      const segs = p.tiers ? ROLLS.map((t, i) => [`data-tier="${i + 1}"`, t, tier === i + 1, earnText(p, i + 1)])
+      const segs = p.tiers ? LEVELS.map((t, i) => [`data-tier="${i + 1}"`, t, tier === i + 1, earnText(p, i + 1)])
         : p.on ? [['data-on="0"', 'Off', !e.on, 'Not in effect'], ['data-on="1"', 'On', !!e.on, 'In effect now']] : [];
       list.append(el('li', { class: 'perk sbook', 'data-id': p.id },
         `<span class="perk__name">${p.name}<small>${earnKind(p)} · ${earnText(p, tier)}</small>${miss ? `<span class="perk__warn">⚠ ${miss}</span>` : ''}</span>` +
