@@ -32,6 +32,67 @@
     });
   });
 
+  /* ---- Hero map: the invasion arrows draw themselves while the map zooms in ----
+     hero-arrows.png holds only the arrows. Each route below follows one arrow (start, bend, tip)
+     and a wide stroke along it uncovers the picture. Coordinates are map pixels (2500 x 1613). */
+  const heroMap = document.querySelector('.hero__map');
+  const heroCanvas = heroMap?.querySelector('canvas');
+  if (heroCanvas) {
+    const ROUTES = [
+      [1550, 495, 1355, 458, 1155, 502],
+      [1318, 816, 1240, 680, 1102, 658],
+      [1206, 872, 1172, 806, 1106, 806],
+      [1114, 946, 1066, 930, 1040, 890],
+      [1016, 1120, 1000, 1020, 932, 946],
+      [653, 1162, 612, 1080, 644, 960],
+      [413, 1350, 440, 1200, 373, 1064],
+      [246, 1398, 160, 1270, 155, 1124],
+    ];
+    const DELAY = 1200, STEP = 350, DRAW = 2400, WIDTH = 60;
+    const art = new Image();
+    art.src = heroCanvas.dataset.arrows;
+    const base = heroMap.querySelector('img');
+    Promise.all([art.decode(), base.decode()]).then(() => {
+      const c = heroCanvas.getContext('2d');
+      if (reduce) { c.drawImage(art, 0, 0); return; }
+      const paint = c.createPattern(art, 'no-repeat');
+      const routes = ROUTES.map(([x0, y0, x1, y1, x2, y2]) => {
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const d = `M${x0} ${y0}Q${x1} ${y1} ${x2} ${y2}`;
+        path.setAttribute('d', d);
+        return { path: new Path2D(d), len: path.getTotalLength() };
+      });
+      const run = t0 => {
+        const frame = now => {
+          const t = now - t0 - DELAY;
+          if (t >= STEP * (routes.length - 1) + DRAW) {
+            c.clearRect(0, 0, 2500, 1613);
+            c.drawImage(art, 0, 0);
+            return;
+          }
+          c.clearRect(0, 0, 2500, 1613);
+          c.strokeStyle = paint;
+          c.lineWidth = WIDTH;
+          routes.forEach((r, i) => {
+            const p = Math.min(1, Math.max(0, (t - i * STEP) / DRAW));
+            if (!p) return;
+            const e = p < .5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p);
+            c.setLineDash([r.len * e, r.len * 2]);
+            c.stroke(r.path);
+          });
+          requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+      };
+      const seen = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        seen.disconnect();
+        requestAnimationFrame(now => { heroMap.classList.add('is-on'); run(now); });
+      });
+      seen.observe(heroMap);
+    }).catch(() => {});
+  }
+
   /* ---- Top bar: show after hero, mobile menu, active section ---- */
   const bar = document.getElementById('topbar');
   const hero = document.querySelector('.hero');
