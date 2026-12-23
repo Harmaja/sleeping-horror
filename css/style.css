@@ -788,3 +788,11 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .xsp__in{width:56px;min-height:36px;background:#0f0a08;border:1px solid rgba(199,187,160,.22);color:var(--tan);font:400 14px/1 var(--f-body);text-align:center;padding:0 6px;border-radius:0}
 .xsp__sum{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font-size:12.5px;color:var(--tan-soft);white-space:nowrap}
 .xsp__sum[hidden]{display:none}
+/* DT/DR: more room for the DR% half and the +/- column; on narrower screens the block gets a row of its own so the numbers never overlap */
+.cs-dtdr__head,.cs-dtdr__row{grid-template-columns:50px minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr)}
+.cs-dtdr__pair{gap:1px}
+.cs-dtdr__pair>:last-child{flex-grow:1.6!important}
+@media screen and (min-width:981px) and (max-width:1339px){
+  .cs-armor__grid{grid-template-columns:auto 1fr}
+  .cs-dtdr{grid-column:1 / -1;margin-top:0}
+}

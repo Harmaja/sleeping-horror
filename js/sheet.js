@@ -254,25 +254,26 @@
     ['Fortress of Serenity', 9, 1, { IT: 5, s: { wp: 60 } }, '+20% Psychic Resistance, +2 mental points.', (M, r, e, n) => { M.sec('psy', 20, n); M.mp(2, n); }]
   ];
   // karmic and honorary perks (rulebook pages 46–49): earned in play, so they never use up the perks from levels.
-  // stat/skill/sec = bonus, dt = {N|F|E: [DT, DR%]}; tiers = Level 1–3 (d100 total 0–100, 101–200, 201–300), on = only while switched on
+  // stat/skill/sec = bonus, dt = {N|F|E: [DT, DR%]}; tiers = Level 1–3 (d100 total 0–100, 101–200, 201–300), on = only while switched on;
+  // need = requirements the sheet can check (statistic, s = skill %, karma = at most, above = karma more than), req = the same in words
   const EARNED = [
     { id: 'blood-frenzy', name: 'Blood Frenzy', on: true, text: 'Below 50% HP: +3 Melee Damage and DT/DR 1/10 against normal damage.', sec: { melee: 3 }, dt: { N: [1, 10] } },
-    { id: 'whatever-it-may-require', name: 'Whatever It May Require', karma: -50, req: 'Karma −50, an innocent person died because of you', text: '+10% Speech.', skill: { sp: 10 } },
+    { id: 'whatever-it-may-require', name: 'Whatever It May Require', need: { karma: -50 }, req: 'Karma −50, an innocent person died because of you', text: '+10% Speech.', skill: { sp: 10 } },
     { id: 'cursed', name: 'Cursed', text: '−1 Luck when avoiding bullets, mines or random mishaps.' },
-    { id: 'doppelganger', name: 'Doppelgänger', tiers: ['inf', 'ba', 'st'] },
-    { id: 'baba-yaga', name: 'Baba Yaga', tiers: ['un', 'sn', 'th'] },
-    { id: 'violent-nerd', name: 'Violent Nerd', tiers: ['ex', 'sc', ['stc', 'art']] },
+    { id: 'doppelganger', name: 'Doppelgänger', req: 'SAS commando', tiers: ['inf', 'ba', 'st'] },
+    { id: 'baba-yaga', name: 'Baba Yaga', req: 'SAS commando', tiers: ['un', 'sn', 'th'] },
+    { id: 'violent-nerd', name: 'Violent Nerd', need: { IN: 9 }, req: 'IN 9', tiers: ['ex', 'sc', ['stc', 'art']] },
     { id: 'tactician-of-scorched-earth', name: 'Tactician of Scorched Earth', req: 'over 10 deaths by fire in one battle', text: '+5% Big Guns, +2 fire damage.', skill: { bg: 5 } },
     { id: 'make-things-click', name: 'Make Things Click', tiers: ['ex', 'od', 'tr'] },
     { id: 'the-second-coming', name: 'The Second Coming', req: 'an unexpected near-death experience', text: '+10% Willpower.', skill: { wp: 10 } },
-    { id: 'not-on-my-watch', name: 'Not on My Watch', text: '+1 AC for the other players (not NPCs), DT/DR 1/10 against explosive damage.', dt: { E: [1, 10] } },
+    { id: 'not-on-my-watch', name: 'Not on My Watch', need: { above: 0 }, req: 'Karma above 0', text: '+1 AC for the other players (not NPCs), DT/DR 1/10 against explosive damage.', dt: { E: [1, 10] } },
     { id: 'sadist', name: 'Sadist', text: '+10% Psychic Resistance and Melee Weapons. Bonus trait: Bloody Mess.', skill: { me: 10 }, sec: { psy: 10 } },
-    { id: 'knuckle-negotiator', name: 'Knuckle-Negotiator', text: '+20% Unarmed, DT/DR 1/0 against normal damage.', skill: { un: 20 }, dt: { N: [1, 0] } },
-    { id: 'war-criminal', name: 'War Criminal', text: '+10% Willpower, +1 Critical Chance, −1 CH.', stat: { CH: -1 }, skill: { wp: 10 }, sec: { crit: 1 } },
+    { id: 'knuckle-negotiator', name: 'Knuckle-Negotiator', need: { s: { un: 80 } }, req: 'Unarmed 80%', text: '+20% Unarmed, DT/DR 1/0 against normal damage.', skill: { un: 20 }, dt: { N: [1, 0] } },
+    { id: 'war-criminal', name: 'War Criminal', need: { karma: -50 }, req: 'Karma −50 or less', text: '+10% Willpower, +1 Critical Chance, −1 CH.', stat: { CH: -1 }, skill: { wp: 10 }, sec: { crit: 1 } },
     { id: 'minesweeper', name: 'Minesweeper', req: 'survived 5 mines or traps you set off yourself', text: '+5% Traps, +1 Healing Rate, DT/DR 2/10 against explosive damage.', skill: { tr: 5 }, sec: { hr: 1 }, dt: { E: [2, 10] } },
     { id: 'guardian-angel', name: 'Guardian Angel', req: 'saved a teammate below zero HP 5 times', text: '+10% First Aid; it heals 3 HP more and takes 3 minutes less (at least 1).', skill: { fa: 10 } },
     { id: 'cornered-animal', name: 'Cornered Animal', on: true, text: 'Life-threatening close combat against three times as many enemies: +2 AP and +5 Melee Damage for 1d10 rounds.', sec: { ap: 2, melee: 5 } },
-    { id: 'overwatch', name: 'Overwatch', text: '+30 hexes to rifle range, targeted shots cost 1 AP less.' },
+    { id: 'overwatch', name: 'Overwatch', need: { s: { sg: 100 } }, req: 'Small Guns 100%', text: '+30 hexes to rifle range, targeted shots cost 1 AP less.' },
     { id: 'victoria-cross', medal: true, name: 'Victoria Cross', text: '+2 CH, +20% Speech and Willpower.', stat: { CH: 2 }, skill: { sp: 20, wp: 20 } },
     { id: 'military-medal', medal: true, name: 'Military Medal', text: '+10% Willpower, +5% Speech.', skill: { wp: 10, sp: 5 } },
     { id: 'george-cross', medal: true, name: 'George Cross', text: '+1 CH, +10% Speech and Willpower.', stat: { CH: 1 }, skill: { sp: 10, wp: 10 } },
@@ -924,7 +925,7 @@
     $$('.seg').forEach(b => b.classList.toggle('is-on', b.dataset.time === st.time));
 
     drawPerks(L, M, S, K);
-    drawEarned();
+    drawEarned(S, K);
     drawBooks();
     $$('.pips[data-n]').forEach(b => drawPips(b, +b.dataset.n));
   }
@@ -1122,17 +1123,26 @@
   const earnPick = $('[data-earned-pick]');
   const earnText = (p, tier) => (p.tiers ? `+5% ${tierSkills(p, tier).map(k => SKILL[k]).join(' · ')}.` : p.text);
   const earnKind = p => (p.medal ? 'Honorary' : 'Karmic');
-  const earnMiss = p => (p.karma && num(st.f.karma, Infinity) > p.karma ? `Needs Karma ${String(p.karma).replace('-', '−')} or less` : '');
+  // checked against totals, without the perk's own bonus
+  const earnMiss = (p, S, K, own) => {
+    const r = p.need, miss = [];
+    if (!r) return '';
+    STATS.forEach(([k]) => { if (r[k] && S[k] < r[k]) miss.push(`${k} ${r[k]}`); });
+    if (r.s) Object.entries(r.s).forEach(([k, v]) => { if (K[k] - (own && p.skill && p.skill[k] || 0) < v) miss.push(`${SKILL[k]} ${v}%`); });
+    if (r.karma !== undefined && num(st.f.karma, Infinity) > r.karma) miss.push(`Karma ${String(r.karma).replace('-', '−')} or less`);
+    if (r.above !== undefined && num(st.f.karma, -Infinity) <= r.above) miss.push(`Karma above ${r.above}`);
+    return miss.length ? 'Needs ' + miss.join(', ') : '';
+  };
   earnPick.innerHTML = '<option value="">Choose an earned perk…</option>' +
     EARNED.map(p => `<option value="${p.id}">${p.name} · ${earnKind(p)}</option>`).join('');
   const earnDrop = dropdown(earnPick, { label: 'Choose a karmic or honorary perk', placeholder: 'Choose an earned perk…', taken: 'earned' });
   const LEVELS = ['Level 1', 'Level 2', 'Level 3'];
-  function drawEarned() {
+  function drawEarned(S, K) {
     const have = new Set(st.earned.map(e => e.id));
     [...earnPick.options].forEach(o => {
       const p = EARNED_BY[o.value]; if (!p) return;
       o.disabled = have.has(p.id);
-      const miss = o.disabled ? '' : earnMiss(p);
+      const miss = o.disabled ? '' : earnMiss(p, S, K);
       o.classList.toggle('is-locked', !!miss);
       o.title = miss || (p.req ? `Requires: ${p.req}. ` : '') + (p.tiers ? 'Level 3: ' + earnText(p, 3) : p.text);
     });
@@ -1143,7 +1153,7 @@
     list.innerHTML = '';
     st.earned.forEach(e => {
       const p = EARNED_BY[e.id]; if (!p) return;
-      const miss = earnMiss(p), tier = e.tier || 1;
+      const miss = earnMiss(p, S, K, true), tier = e.tier || 1;
       const segs = p.tiers ? LEVELS.map((t, i) => [`data-tier="${i + 1}"`, t, tier === i + 1, earnText(p, i + 1)])
         : p.on ? [['data-on="0"', 'Off', !e.on, 'Not in effect'], ['data-on="1"', 'On', !!e.on, 'In effect now']] : [];
       list.append(el('li', { class: 'perk sbook', 'data-id': p.id },
