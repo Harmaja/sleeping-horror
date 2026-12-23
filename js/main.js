@@ -126,6 +126,14 @@
     update();
   }
 
+  /* ---- Looping videos: play by themselves while on screen; with reduced motion the still image stays ---- */
+  if (!reduce) {
+    const loopObs = new IntersectionObserver(entries => entries.forEach(({ target: v, isIntersecting }) => {
+      if (isIntersecting) { v.muted = true; v.play().catch(() => {}); } else v.pause();
+    }), { rootMargin: '200px 0px' });
+    document.querySelectorAll('video[data-loop]').forEach(v => loopObs.observe(v));
+  }
+
   /* ---- Map lightbox ---- */
   const dlg = document.getElementById('lightbox');
   const stage = dlg.querySelector('.lightbox__stage');
