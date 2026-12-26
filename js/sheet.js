@@ -509,10 +509,10 @@
   const langRows = Array.from({ length: LANG_ROWS }, (_, i) => i + 1);
   // the level linguistic books have taught in a language (Comprehension: one level more)
   const bookLang = name => st.books.reduce((m, e) => (BOOK_BY[e.id].ling && e.lang === name ? Math.max(m, e.lvl + (bookPlus() ? 1 : 0)) : m), 0);
-  // a row's level: the circles marked by hand or what the books have taught, whichever is higher
+  // a row's level: the one chosen by hand (kept in st.pips) or what the books have taught, whichever is higher
   const langLevel = i => Math.max(st.pips['lang' + i] || 0, st.f['lang' + i] ? bookLang(st.f['lang' + i]) : 0);
   const setLang = (i, name) => { st.f['lang' + i] = name; $(`[data-k="lang${i}"]`).value = name; };
-  // a language read from a book takes the first empty row; without its book it leaves again unless a level is marked by hand
+  // a language read from a book takes the first empty row; without its book it leaves again unless a level is chosen by hand
   function placeLangs() {
     st.books.forEach(e => {
       if (!BOOK_BY[e.id].ling || !e.lang || langRows.some(i => st.f['lang' + i] === e.lang)) return;
@@ -597,7 +597,7 @@
   for (let i = 1; i <= LANG_ROWS; i++) {
     out('langs').append(el('div', { class: 'cs-lang', 'data-lang': i },
       `<select data-k="lang${i}" aria-label="Language ${i}"><option value=""></option>${LANGUAGES.map(n => `<option>${n}</option>`).join('')}</select>` +
-      `<div class="pips" data-pips="lang${i}" data-n="5" role="group" aria-label="Language ${i} level, 1 to 5"></div>` +
+      `<label class="cs-lang__lvl">Level<select data-lang-level aria-label="Language ${i} level"><option value="0"></option>${[1, 2, 3, 4, 5].map(n => `<option>${n}</option>`).join('')}</select></label>` +
       `<span class="cs-lang__fx" data-o="fx"></span>`));
   }
   $$('[data-weapon]').forEach(s => {
@@ -637,7 +637,7 @@
       box.innerHTML = '';
       for (let i = 0; i < n; i++) box.append(el('button', { type: 'button', class: 'pip', 'aria-label': `${i + 1}` }));
     }
-    const on = Math.min(/^lang\d$/.test(key) ? langLevel(+key.slice(4)) : st.pips[key] || 0, n);
+    const on = Math.min(st.pips[key] || 0, n);
     [...box.children].forEach((p, i) => { p.classList.toggle('is-on', i < on); p.setAttribute('aria-pressed', i < on); });
   }
   // mental points: filled circles are the points left (Intuition + bonuses); click one to spend or restore
@@ -840,6 +840,9 @@
     $$('.cs-lang').forEach((row, i) => {
       const lvl = Math.min(5, langLevel(i + 1));
       $('[data-o="fx"]', row).innerHTML = lvl ? `<b>Level ${lvl}:</b> ${LANG_LEVEL[lvl]}` : '';
+      const pickLvl = $('[data-lang-level]', row), min = spoken[i] ? bookLang(spoken[i]) : 0;
+      pickLvl.value = lvl;
+      [...pickLvl.options].forEach(o => { o.disabled = +o.value < min; });   // never below what a book has taught
       [...$('select', row).options].forEach(o => { o.disabled = !!o.value && o.value !== spoken[i] && spoken.includes(o.value); });
     });
     // injuries: picker offers what is not chosen yet; chosen ones are listed with their effect
@@ -1320,6 +1323,10 @@
     const x = ev.target.closest('[data-f="x"]'); if (!x) return;
     st.perks = st.perks.filter(e => e.id !== x.closest('.perk').dataset.id);
     settle();
+  });
+
+  out('langs').addEventListener('change', ev => {   // the sheet's own change handler recalculates after this
+    if (ev.target.matches('[data-lang-level]')) st.pips['lang' + ev.target.closest('.cs-lang').dataset.lang] = +ev.target.value;
   });
 
   /* ---------- inputs ---------- */

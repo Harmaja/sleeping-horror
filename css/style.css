@@ -768,17 +768,18 @@ h1,h2,h3{margin:0;font-weight:inherit}
   .cs-dtdr{grid-column:1 / -1;margin-top:0}
 }
 
-/* languages: a section across the whole sheet; five rows of language + level 1–5 in the sheet's two columns */
+/* languages: a section across the whole sheet; five rows of language + level 1–5 in three columns */
 .csheet>.cs-langs{grid-column:1 / -1;border-bottom:1.5px solid var(--line)}
 .csheet>.cs-secondary{grid-row:4}
 .csheet>.cs-skills{grid-row:4 / span 3}
-.cs-langs__rows{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-template-columns:calc((100% + 48px)/2.1 - 48px) minmax(0,1fr);gap:8px 48px;align-items:start}
+.cs-langs__rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 40px;align-items:start}
 .cs-lang{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;align-items:end}
-.cs-lang .pips{margin-bottom:3px;flex-wrap:nowrap}
+.cs-lang__lvl{display:flex;align-items:flex-end;gap:7px;font-size:14px}
+.cs-lang__lvl select{width:36px;text-align:center;text-align-last:center}
 .cs-lang__fx{grid-column:1 / -1;font-size:11px;line-height:1.4;color:#5e574b}
 .cs-lang__fx b{font-weight:500}
 .cs-lang__fx:empty{display:none}
-@media screen and (max-width:760px){.cs-langs__rows{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:minmax(0,1fr)}}
+@media screen and (max-width:760px){.cs-langs__rows{grid-template-columns:minmax(0,1fr)}}
 /* drug headings in the same capitals as the section titles */
 .cs-drugs__use>span,.cs-drugs__add>span{font-size:13px;line-height:1;letter-spacing:.02em;text-transform:uppercase;color:#141210;margin-bottom:4px}
 .cs-drugs__use>span small{text-transform:none;letter-spacing:0}
@@ -787,13 +788,10 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .sbook__ling{grid-column:1 / -1;display:flex;gap:8px;align-items:center;margin-top:4px}
 .perk .sbook__ling .console__select{flex:1;min-width:0;width:auto;padding:6px 26px 6px 8px;font-size:12px;line-height:1.2;text-align:left;text-align-last:left;background:#0f0a08 linear-gradient(45deg,transparent 50%,var(--red) 50%) calc(100% - 13px) 52%/5px 5px no-repeat;background-image:linear-gradient(45deg,transparent 50%,var(--red) 50%),linear-gradient(135deg,var(--red) 50%,transparent 50%);background-position:calc(100% - 13px) 52%,calc(100% - 8px) 52%}
 .sbook__ling .seg{white-space:nowrap}
-@media print{   /* one A4 page: tighter boxes, and the level's meaning beside the language */
+@media print{   /* one A4 page: tighter boxes */
   .cs-box{padding-top:16px;padding-bottom:14px}
   .cs-char{padding-top:104px}
-  .cs-lang{grid-template-columns:120px auto minmax(0,1fr);align-items:center}
-  .cs-lang .pips{margin-bottom:0}
-  .cs-lang__fx{grid-column:3;line-height:1.25}
-  .cs-lang__fx:empty{display:block}
+  .cs-lang__fx{line-height:1.25}
 }
 @media print{   /* every listed injury makes the sheet taller: scale it down so it stays on one page */
   html.print-sheet .csheet:has(.cs-inj li){zoom:.51}
