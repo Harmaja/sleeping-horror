@@ -321,9 +321,11 @@
   };
   const GEAR_BY = Object.fromEntries(Object.values(GEAR).flat().map(g => [g.id, g]));
 
-  // skill books from the rulebook's Skillbooks chapter (linguistic books and the occult tomes are left out:
-  // their powers are languages or unique). skill/sec = bonus; adv = the advanced level of a two-level book
+  // skill books from the rulebook's Skillbooks chapter (the occult tomes are left out: their powers are unique).
+  // skill/sec = bonus; adv = the advanced level of a two-level book; ling = teaches one language to level 1 or 2
   const BOOKS = [
+    { id: 'abc', name: 'ABC-Book', kind: 'Linguistic', ling: true, skill: {} },
+    { id: 'bible', name: 'Bible – Old Testament', kind: 'Linguistic', ling: true, skill: {} },
     { id: 'hippocratic', name: 'The Hippocratic Oath – A Guide', kind: 'Multi-use', skill: { doc: 5 }, adv: { doc: 20 }, read: '10 h' },
     { id: 'tech101', name: 'The Technology 101', kind: 'Multi-use', skill: { stc: 5 }, adv: { stc: 20 }, read: '10 h' },
     { id: 'encyclopedia', name: 'Encyclopedia of Science', kind: 'Multi-use', skill: { sc: 5 }, adv: { sc: 20 }, read: '10 h' },
@@ -504,6 +506,25 @@
     'Indistinguishable from a native speaker; can read and write fluently.'
   ];
   const LANG_ROWS = 5;
+  const langRows = Array.from({ length: LANG_ROWS }, (_, i) => i + 1);
+  // the level linguistic books have taught in a language (Comprehension: one level more)
+  const bookLang = name => st.books.reduce((m, e) => (BOOK_BY[e.id].ling && e.lang === name ? Math.max(m, e.lvl + (bookPlus() ? 1 : 0)) : m), 0);
+  // a row's level: the circles marked by hand or what the books have taught, whichever is higher
+  const langLevel = i => Math.max(st.pips['lang' + i] || 0, st.f['lang' + i] ? bookLang(st.f['lang' + i]) : 0);
+  const setLang = (i, name) => { st.f['lang' + i] = name; $(`[data-k="lang${i}"]`).value = name; };
+  // a language read from a book takes the first empty row; without its book it leaves again unless a level is marked by hand
+  function placeLangs() {
+    st.books.forEach(e => {
+      if (!BOOK_BY[e.id].ling || !e.lang || langRows.some(i => st.f['lang' + i] === e.lang)) return;
+      const free = langRows.find(i => !st.f['lang' + i]);
+      if (free) setLang(free, e.lang);
+    });
+  }
+  function dropLang(name) {
+    if (!name || bookLang(name)) return;
+    const i = langRows.find(n => st.f['lang' + n] === name);
+    if (i && !st.pips['lang' + i]) setLang(i, '');
+  }
 
   /* ---------- state ---------- */
   const DEFAULT = () => ({ f: { level: 1, rank: 'Recruit', mental: 0, trait: '' }, pips: {}, tags: [], perks: [], earned: [], books: [], inj: [], xsp: 0, time: 'day' });
@@ -520,7 +541,9 @@
     s.perks = known(s.perks, PERK).map(e => ({ ...e, rank: Math.max(1, Math.min(PERK[e.id].ranks, Math.round(e.rank) || 1)), at: Math.max(1, Math.round(e.at) || 1) }));
     s.xsp = Math.max(0, Math.round(s.xsp) || 0);
     s.earned = known(s.earned, EARNED_BY);
-    s.books = known(s.books, BOOK_BY);
+    // linguistic books can be there several times, once for each language
+    s.books = (Array.isArray(s.books) ? s.books : []).filter((e, i, a) => e && BOOK_BY[e.id] && a.findIndex(x => x && x.id === e.id && (x.lang || '') === (e.lang || '')) === i)
+      .map(e => (BOOK_BY[e.id].ling ? { id: e.id, lvl: e.lvl === 2 ? 2 : 1, lang: LANGUAGES.includes(e.lang) ? e.lang : '' } : e));
     return s;
   }
   upgrade(st);
@@ -614,7 +637,7 @@
       box.innerHTML = '';
       for (let i = 0; i < n; i++) box.append(el('button', { type: 'button', class: 'pip', 'aria-label': `${i + 1}` }));
     }
-    const on = Math.min(st.pips[key] || 0, n);
+    const on = Math.min(/^lang\d$/.test(key) ? langLevel(+key.slice(4)) : st.pips[key] || 0, n);
     [...box.children].forEach((p, i) => { p.classList.toggle('is-on', i < on); p.setAttribute('aria-pressed', i < on); });
   }
   // mental points: filled circles are the points left (Intuition + bonuses); click one to spend or restore
@@ -751,6 +774,7 @@
 
   let skillTot = {}, statTot = {}, spState = { total: 0, spent: 0 };
   function calc() {
+    placeLangs();
     const L = Math.max(1, Math.round(num(st.f.level, 1)));
     const M = collect(L);
     const minStat = 1;
@@ -812,9 +836,9 @@
     }
     out('mhNote').innerHTML = mhNote;
     // languages: what the chosen level means; a language can be picked on one row only
-    const spoken = Array.from({ length: LANG_ROWS }, (_, i) => st.f['lang' + (i + 1)] || '');
+    const spoken = langRows.map(i => st.f['lang' + i] || '');
     $$('.cs-lang').forEach((row, i) => {
-      const lvl = Math.min(5, st.pips['lang' + (i + 1)] || 0);
+      const lvl = Math.min(5, langLevel(i + 1));
       $('[data-o="fx"]', row).innerHTML = lvl ? `<b>Level ${lvl}:</b> ${LANG_LEVEL[lvl]}` : '';
       [...$('select', row).options].forEach(o => { o.disabled = !!o.value && o.value !== spoken[i] && spoken.includes(o.value); });
     });
@@ -1029,7 +1053,7 @@
         if (o.title && !locked) li.title = o.title;
         li.append(el('span', { class: 'pk__name' }, o.textContent));
         if (locked && o.title) li.append(el('span', { class: 'pk__why' }, o.title.replace(/^Needs /, '')));
-        else if (o.disabled) li.append(el('span', { class: 'pk__why' }, taken));
+        else if (o.disabled) li.append(el('span', { class: 'pk__why' }, o.dataset.why || taken));
         list.append(li);
       });
     }
@@ -1110,14 +1134,16 @@
     return [...Object.entries(sk).map(([k, v]) => [k, v + plus]), ...Object.entries(b.sec || {})].map(([k, v]) => `+${v}% ${bookName(b, k)}`).join(', ');
   };
   bookPick.innerHTML = '<option value="">Choose a skill book…</option>' +
-    ['Multi-use', 'Disposable'].map(kind => BOOKS.filter(b => b.kind === kind).map(b =>
+    ['Linguistic', 'Multi-use', 'Disposable'].map(kind => BOOKS.filter(b => b.kind === kind).map(b =>
       `<option value="${b.id}">${b.name}</option>`).join('')).join('');
   const bookDrop = dropdown(bookPick, { label: 'Choose a skill book', placeholder: 'Choose a skill book…', taken: 'read' });
   function drawBooks() {
     const have = new Set(st.books.map(e => e.id));
     [...bookPick.options].forEach(o => {
       const b = BOOK_BY[o.value]; if (!b) return;
-      o.disabled = have.has(b.id);
+      // a linguistic book can be added again for another language once the last one has its language
+      o.disabled = b.ling ? st.books.some(e => e.id === b.id && !e.lang) : have.has(b.id);
+      if (b.ling) { o.dataset.why = 'choose its language'; o.title = 'Linguistic · a new language to level 1 or 2'; o.classList.remove('is-locked'); return; }
       o.title = `${b.kind} · ${b.adv ? `Basic ${bookFx(b, 1)} / Advanced ${bookFx(b, 2)}` : bookFx(b, 1)}`;
       o.classList.remove('is-locked');
     });
@@ -1126,9 +1152,21 @@
     out('bookCount').textContent = st.books.length || '';
     const list = out('books');
     list.innerHTML = '';
-    st.books.forEach(e => {
+    st.books.forEach((e, n) => {
       const b = BOOK_BY[e.id]; if (!b) return;
-      const li = el('li', { class: 'perk sbook', 'data-id': b.id },
+      if (b.ling) {
+        const used = st.books.filter(x => x !== e && x.id === e.id).map(x => x.lang);
+        const row = e.lang && langRows.some(i => st.f['lang' + i] === e.lang);
+        const fx = !e.lang ? 'Choose the language' : `${e.lang} to level ${e.lvl + (bookPlus() ? 1 : 0)}` + (row ? '' : ' · no empty row under Languages');
+        list.append(el('li', { class: 'perk sbook sbook--ling', 'data-n': n },
+          `<span class="perk__name">${b.name}<small>${b.kind} · ${fx}</small></span>` +
+          `<button type="button" class="perk__x" data-f="x" aria-label="Remove ${b.name}">×</button>` +
+          `<span class="sbook__ling"><select class="console__select" data-book-lang aria-label="Language of ${b.name}"><option value="">Language…</option>` +
+          LANGUAGES.map(x => `<option${x === e.lang ? ' selected' : ''}${used.includes(x) ? ' disabled' : ''}>${x}</option>`).join('') + '</select>' +
+          `<span class="sbook__lvl">${[1, 2].map(v => `<button type="button" class="seg${e.lvl === v ? ' is-on' : ''}" data-lvl="${v}">Level ${v}</button>`).join('')}</span></span>`));
+        return;
+      }
+      const li = el('li', { class: 'perk sbook', 'data-n': n },
         `<span class="perk__name">${b.name}<small>${b.kind} · ${bookFx(b, e.lvl)}${b.note ? ` · ${b.note}` : ''}</small></span>` +
         (b.adv ? `<span class="sbook__lvl">${[[1, 'Basic'], [2, 'Advanced']].map(([n, t]) =>
           `<button type="button" class="seg${e.lvl === n ? ' is-on' : ''}" data-lvl="${n}" title="${t}: ${bookFx(b, n)}">${t}</button>`).join('')}</span>` : '<span></span>') +
@@ -1137,19 +1175,27 @@
     });
   }
   $('[data-book-add]').addEventListener('click', () => {
-    const id = bookPick.value; if (!id || st.books.some(e => e.id === id)) return;
-    st.books.push({ id, lvl: 1 });
+    const id = bookPick.value, ling = id && BOOK_BY[id].ling;
+    if (!id || st.books.some(e => e.id === id && !(ling && e.lang))) return;
+    st.books.push(ling ? { id, lvl: 1, lang: '' } : { id, lvl: 1 });
     bookPick.value = '';
     save(); calc();
   });
   out('books').addEventListener('click', ev => {
     const li = ev.target.closest('.sbook'); if (!li) return;
-    const e = st.books.find(x => x.id === li.dataset.id); if (!e) return;
+    const e = st.books[+li.dataset.n]; if (!e) return;
     const s = ev.target.closest('[data-lvl]');
     if (s) e.lvl = +s.dataset.lvl;
-    else if (ev.target.closest('[data-f="x"]')) st.books = st.books.filter(x => x !== e);
+    else if (ev.target.closest('[data-f="x"]')) { st.books = st.books.filter(x => x !== e); dropLang(e.lang); }
     else return;
     settle();
+  });
+  out('books').addEventListener('change', ev => {   // the sheet's own change handler recalculates after this
+    if (!ev.target.matches('[data-book-lang]')) return;
+    const e = st.books[+ev.target.closest('.sbook').dataset.n]; if (!e) return;
+    const was = e.lang;
+    e.lang = ev.target.value;
+    dropLang(was);
   });
   // karmic and honorary perks: earned, so no level or rank; tiered perks choose Level 1–3, situational ones On/Off
   const earnPick = $('[data-earned-pick]');
