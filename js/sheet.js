@@ -505,7 +505,7 @@
     'Understands even complex sentences; can read; speaks fluently, though with an accent.',
     'Indistinguishable from a native speaker; can read and write fluently.'
   ];
-  const LANG_ROWS = 5;
+  const LANG_ROWS = 6;
   const langRows = Array.from({ length: LANG_ROWS }, (_, i) => i + 1);
   // the level linguistic books have taught in a language (Comprehension: one level more)
   const bookLang = name => st.books.reduce((m, e) => (BOOK_BY[e.id].ling && e.lang === name ? Math.max(m, e.lvl + (bookPlus() ? 1 : 0)) : m), 0);

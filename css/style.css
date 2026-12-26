@@ -768,7 +768,7 @@ h1,h2,h3{margin:0;font-weight:inherit}
   .cs-dtdr{grid-column:1 / -1;margin-top:0}
 }
 
-/* languages: a section across the whole sheet; five rows of language + level 1–5 in three columns */
+/* languages: a section across the whole sheet; six places for language + level 1–5 in three columns */
 .csheet>.cs-langs{grid-column:1 / -1;border-bottom:1.5px solid var(--line)}
 .csheet>.cs-secondary{grid-row:4}
 .csheet>.cs-skills{grid-row:4 / span 3}
@@ -776,6 +776,8 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .cs-lang{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;align-items:end}
 .cs-lang__lvl{display:flex;align-items:flex-end;gap:7px;font-size:14px}
 .cs-lang__lvl select{width:36px;text-align:center;text-align-last:center}
+.cs-lang select{color:var(--auto)}
+.cs-lang option{color:var(--ink)}
 .cs-lang__fx{grid-column:1 / -1;font-size:11px;line-height:1.4;color:#5e574b}
 .cs-lang__fx b{font-weight:500}
 .cs-lang__fx:empty{display:none}
