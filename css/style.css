@@ -647,7 +647,7 @@ h1,h2,h3{margin:0;font-weight:inherit}
   html.print-sheet body>:not(.print-keep),html.print-sheet .print-keep>:not(.print-keep):not(.csheet){display:none!important}
   html.print-sheet .print-keep{position:static!important;margin:0!important;padding:0!important;max-width:none!important;width:auto!important;min-height:0!important;
     background:none!important;border:0!important;box-shadow:none!important;opacity:1!important;transform:none!important;overflow:visible!important}
-  html.print-sheet .csheet{width:1250px;zoom:.57;margin:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html.print-sheet .csheet{width:1390px;zoom:.53;margin:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   html.print-sheet .cs-box{break-inside:avoid}
 }
 .csheet-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}
@@ -766,4 +766,27 @@ h1,h2,h3{margin:0;font-weight:inherit}
 @media screen and (min-width:981px) and (max-width:1339px){
   .cs-armor__grid{grid-template-columns:auto 1fr}
   .cs-dtdr{grid-column:1 / -1;margin-top:0}
+}
+
+/* languages: five rows of language + level 1–5, with the level's meaning under each */
+.cs-langs{margin-top:16px;padding-top:14px;border-top:1.5px dotted #8a8172}
+.cs-langs__title{display:block;margin-bottom:6px;font-weight:700;font-size:13.5px}
+.cs-langs>div{display:grid;gap:8px}
+.cs-lang{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;align-items:end}
+.cs-lang .pips{margin-bottom:3px;flex-wrap:nowrap}
+.cs-lang__fx{grid-column:1 / -1;font-size:11px;line-height:1.4;color:#5e574b}
+.cs-lang__fx b{font-weight:500}
+.cs-lang__fx:empty{display:none}
+@media print{   /* one A4 page: tighter boxes, and the level's meaning beside the language */
+  .cs-box{padding-top:16px;padding-bottom:14px}
+  .cs-char{padding-top:104px}
+  .cs-lang{grid-template-columns:120px auto minmax(0,1fr);align-items:center}
+  .cs-lang .pips{margin-bottom:0}
+  .cs-lang__fx{grid-column:3;line-height:1.25}
+  .cs-lang__fx:empty{display:block}
+}
+@media print{   /* every listed injury makes the sheet taller: scale it down so it stays on one page */
+  html.print-sheet .csheet:has(.cs-inj li){zoom:.51}
+  html.print-sheet .csheet:has(.cs-inj li:nth-child(3)){zoom:.47}
+  html.print-sheet .csheet:has(.cs-inj li:nth-child(6)){zoom:.41}
 }

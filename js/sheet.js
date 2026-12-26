@@ -346,6 +346,8 @@
     { id: 'blast', name: 'Having a Blast -Magazine', kind: 'Disposable', skill: { th: 5 } }
   ];
   const BOOK_BY = Object.fromEntries(BOOKS.map(b => [b.id, b]));
+  // Comprehension: +3% to every skill a read book raises (not to Psychic Resistance, which is no skill)
+  const bookPlus = () => (st.perks.some(e => PERK[e.id] && PERK[e.id].name === 'Comprehension') ? 3 : 0);
 
   // weapons from the rulebook's Instruments of Death chapter
   // [name, min ST, damage, range, caliber, AP single, AP targeted, AP burst, note]   ('–' = N/A)
@@ -491,6 +493,18 @@
     .sort((a, b) => a.name.localeCompare(b.name));
   const PERK = Object.fromEntries(PERKS.map(p => [p.id, p]));
 
+  // languages of the game and what each level of skill means
+  const LANGUAGES = ['German', 'English', 'Dutch', 'Spanish', 'French', 'Danish', 'Swedish', 'Finnish', 'Hungarian', 'Polish', 'Czech'];
+  const LANG_LEVEL = [
+    '',
+    'Understands simple words; cannot read; cannot speak the language.',
+    'Understands simple sentences; can read a little; speaks using simple words.',
+    'Understands the content when spoken slowly; can read reasonably well; speaks in sentences with a heavy accent.',
+    'Understands even complex sentences; can read; speaks fluently, though with an accent.',
+    'Indistinguishable from a native speaker; can read and write fluently.'
+  ];
+  const LANG_ROWS = 5;
+
   /* ---------- state ---------- */
   const DEFAULT = () => ({ f: { level: 1, rank: 'Recruit', mental: 0, trait: '' }, pips: {}, tags: [], perks: [], earned: [], books: [], inj: [], xsp: 0, time: 'day' });
   let st = DEFAULT();
@@ -556,6 +570,12 @@
       `<select data-k="du${i}" aria-label="Drug in use ${i}"><option value="">—</option>${DRUGS.map(d => `<option value="${d.id}">${d.name}</option>`).join('')}</select>` +
       `<input type="number" min="0" max="999" data-k="duR${i}" aria-label="Rounds left ${i}">` +
       `<span class="cs-drug__fx" data-o="fx"></span>`));
+  }
+  for (let i = 1; i <= LANG_ROWS; i++) {
+    out('langs').append(el('div', { class: 'cs-lang', 'data-lang': i },
+      `<select data-k="lang${i}" aria-label="Language ${i}"><option value=""></option>${LANGUAGES.map(n => `<option>${n}</option>`).join('')}</select>` +
+      `<div class="pips" data-pips="lang${i}" data-n="5" role="group" aria-label="Language ${i} level, 1 to 5"></div>` +
+      `<span class="cs-lang__fx" data-o="fx"></span>`));
   }
   $$('[data-weapon]').forEach(s => {
     s.innerHTML = '<option value="">—</option>' + WEAPON_GROUPS.map(([g, list]) =>
@@ -668,7 +688,11 @@
     st.books.forEach(e => {
       const b = BOOK_BY[e.id]; if (!b) return;
       const n = b.name + (b.adv ? (e.lvl === 2 ? ' (advanced)' : ' (basic)') : '');
-      Object.entries(e.lvl === 2 && b.adv ? b.adv : b.skill).forEach(([k, v]) => M.skill(k, v, n));
+      const plus = bookPlus();
+      Object.entries(e.lvl === 2 && b.adv ? b.adv : b.skill).forEach(([k, v]) => {
+        M.skill(k, v, n);
+        if (plus) M.skill(k, plus, `Comprehension: ${b.name}`);
+      });
       if (b.sec) Object.entries(b.sec).forEach(([k, v]) => M.sec(k, v, n));
     });
     // karmic and honorary perks. Medals: overlapping benefits don't add up, the best one counts (penalties always apply)
@@ -787,6 +811,13 @@
         (mh >= 10 ? '' : ' Mental points can remove mental damage.');
     }
     out('mhNote').innerHTML = mhNote;
+    // languages: what the chosen level means; a language can be picked on one row only
+    const spoken = Array.from({ length: LANG_ROWS }, (_, i) => st.f['lang' + (i + 1)] || '');
+    $$('.cs-lang').forEach((row, i) => {
+      const lvl = Math.min(5, st.pips['lang' + (i + 1)] || 0);
+      $('[data-o="fx"]', row).innerHTML = lvl ? `<b>Level ${lvl}:</b> ${LANG_LEVEL[lvl]}` : '';
+      [...$('select', row).options].forEach(o => { o.disabled = !!o.value && o.value !== spoken[i] && spoken.includes(o.value); });
+    });
     // injuries: picker offers what is not chosen yet; chosen ones are listed with their effect
     injPick.innerHTML = '<option value="">— add an injury —</option>' +
       INJURIES.filter(x => !st.inj.includes(x.id)).map(x => `<option value="${x.id}">${x.name}</option>`).join('');
@@ -1075,7 +1106,8 @@
   const bookName = (o, k) => (SKILL[k] || ({ psy: 'Psychic Resistance' })[k] || k);
   const bookFx = (b, lvl) => {
     const sk = lvl === 2 && b.adv ? b.adv : b.skill;
-    return [...Object.entries(sk), ...Object.entries(b.sec || {})].map(([k, v]) => `+${v}% ${bookName(b, k)}`).join(', ');
+    const plus = bookPlus();
+    return [...Object.entries(sk).map(([k, v]) => [k, v + plus]), ...Object.entries(b.sec || {})].map(([k, v]) => `+${v}% ${bookName(b, k)}`).join(', ');
   };
   bookPick.innerHTML = '<option value="">Choose a skill book…</option>' +
     ['Multi-use', 'Disposable'].map(kind => BOOKS.filter(b => b.kind === kind).map(b =>
@@ -1260,6 +1292,7 @@
     }
     st.f[k] = ev.target.value;
     if (k === 'mental') st.pips.mh = +ev.target.value || 0;
+    if (/^lang\d$/.test(k) && !ev.target.value) st.pips[k] = 0;   // an emptied row loses its level too
     if (ev.target.dataset.weapon) pickWeapon(ev.target.dataset.weapon);
     if (ev.target.dataset.ammo) pickAmmo(ev.target.dataset.ammo);
     save(); calc();
