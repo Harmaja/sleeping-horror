@@ -716,6 +716,8 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .pk__opt[aria-selected="true"]{box-shadow:inset 2px 0 0 var(--red)}
 .pk__opt.is-active{background:rgba(199,187,160,.1)}
 .pk__opt.is-locked.is-active{background:rgba(199,187,160,.05)}
+.pk__opt.is-sep{position:relative;margin-top:19px}
+.pk__opt.is-sep::before{content:"";position:absolute;left:10px;top:-10px;width:64px;border-top:1px dashed #8a8069}
 .pk__name{min-width:0}
 .pk__why{margin-left:auto;text-align:right;font-size:11px;letter-spacing:.02em;color:#5f584b}
 .pk__opt.is-locked .pk__why{color:#8a5a4a}

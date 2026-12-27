@@ -1050,7 +1050,8 @@
   }
   // the perk and trait lists are drawn as our own dropdowns: native menus (macOS) ignore option colours, so
   // dimmed perks would look the same as the ones the soldier can take. The hidden <select> still holds the value.
-  // A dimmed option has class is-locked and its reason as title; a disabled one is already taken.
+  // A dimmed option has class is-locked and its reason as title; a disabled one is already taken;
+  // data-sep draws a short dashed line above it.
   function dropdown(sel, { label, placeholder = '', input = false, taken = 'taken' }) {
     const box = el('div', { class: 'pk' });
     const btn = el('button', { type: 'button', class: 'console__select pk__btn', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-label': label });
@@ -1068,7 +1069,7 @@
       opts().forEach(o => {
         const locked = o.classList.contains('is-locked');
         const li = el('li', { role: 'option', 'data-value': o.value, 'aria-selected': String(o.selected),
-          class: 'pk__opt' + (locked ? ' is-locked' : '') + (o.disabled ? ' is-full' : '') });
+          class: 'pk__opt' + (locked ? ' is-locked' : '') + (o.disabled ? ' is-full' : '') + (o.dataset.sep ? ' is-sep' : '') });
         if (o.disabled) li.setAttribute('aria-disabled', 'true');
         if (o.title && !locked) li.title = o.title;
         li.append(el('span', { class: 'pk__name' }, o.textContent));
@@ -1234,7 +1235,7 @@
     return miss.length ? 'Needs ' + miss.join(', ') : '';
   };
   earnPick.innerHTML = '<option value="">Choose an earned perk…</option>' +
-    EARNED.map(p => `<option value="${p.id}">${p.name} · ${earnKind(p)}</option>`).join('');
+    EARNED.map((p, i) => `<option value="${p.id}"${i && p.medal && !EARNED[i - 1].medal ? ' data-sep="1"' : ''}>${p.name} · ${earnKind(p)}</option>`).join('');
   const earnDrop = dropdown(earnPick, { label: 'Choose a karmic or honorary perk', placeholder: 'Choose an earned perk…', taken: 'earned' });
   const LEVELS = ['Level 1', 'Level 2', 'Level 3'];
   function drawEarned(S, K) {
