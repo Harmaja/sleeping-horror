@@ -256,7 +256,7 @@
   // karmic and honorary perks (rulebook pages 46–51): earned in play, so they never use up the perks from levels.
   // stat/skill/sec/hp/ac = bonus, dt = {N|F|E: [DT, DR%]}; tiers = Level 1–3 (d100 total 0–100, 101–200, 201–300), on = only while switched on;
   // need = requirements the sheet can check (statistic, s = skill %, karma = at most, above = karma more than,
-  // fluent = [how many languages, at least at this level], addict = drug addictions listed), req = the same in words
+  // fluent = [how many languages, at least at this level], addict = drug addictions listed; without them the perk has no effect), req = the same in words
   const EARNED = [
     { id: 'blood-frenzy', name: 'Blood Frenzy', on: true, text: 'Below 50% HP: +3 Melee Damage and DT/DR 1/10 against normal damage.', sec: { melee: 3 }, dt: { N: [1, 10] } },
     { id: 'whatever-it-may-require', name: 'Whatever It May Require', need: { karma: -50 }, req: 'Karma −50, an innocent person died because of you', text: '+10% Speech.', skill: { sp: 10 } },
@@ -521,7 +521,10 @@
   ];
   const LANG_ROWS = 6;
   const langRows = Array.from({ length: LANG_ROWS }, (_, i) => i + 1);
-  const ADDICT = [1, 2, 3, 4, 5, 6].map(n => 'drug' + n);   // the Drug addictions lines
+  // the Drug addictions lines: every drug with an addiction chance in the rulebook (after effects are not drugs of their own)
+  const ADDICT = [1, 2, 3, 4, 5, 6].map(n => 'drug' + n);
+  const ADDICTIVE = DRUGS.filter(d => !/-after$/.test(d.id)).map(d => [d.id, d.name.replace(/ \(.*\)$/, '')]);
+  const addictions = () => new Set(ADDICT.map(k => st.f[k]).filter(Boolean)).size;
   // the level linguistic books have taught in a language (Comprehension: one level more)
   const bookLang = name => st.books.reduce((m, e) => (BOOK_BY[e.id].ling && e.lang === name ? Math.max(m, e.lvl + (bookPlus() ? 1 : 0)) : m), 0);
   // a row's level: the one chosen by hand (kept in st.pips) or what the books have taught, whichever is higher
@@ -551,6 +554,13 @@
       s.f.over = s.f.other; s.f.other = '';
       if (s.pips) { s.pips.overC = s.pips.otherC || 0; s.pips.otherC = 0; }
     }
+    // addictions used to be written by hand: a known drug becomes its choice on the list, anything else stays as written
+    ADDICT.forEach(k => {
+      if (!s.f[k]) return;
+      const v = String(s.f[k]).trim().toLowerCase();
+      const d = ADDICTIVE.find(([id, name]) => id === v || (v.length > 3 && name.toLowerCase().includes(v)));
+      s.f[k] = d ? d[0] : String(s.f[k]).trim();
+    });
     // drop entries the sheet doesn't know: they would count but could not be seen or removed
     const known = (list, by) => (Array.isArray(list) ? list : []).filter((e, i, a) => e && by[e.id] && a.findIndex(x => x && x.id === e.id) === i);
     s.perks = known(s.perks, PERK).map(e => ({ ...e, rank: Math.max(1, Math.min(PERK[e.id].ranks, Math.round(e.rank) || 1)), at: Math.max(1, Math.round(e.at) || 1) }));
@@ -737,7 +747,7 @@
     M.earnDt = { N: [], F: [], E: [] };
     const best = {};
     st.earned.forEach(e => {
-      const p = EARNED_BY[e.id]; if (!p || (p.on && !e.on)) return;
+      const p = EARNED_BY[e.id]; if (!p || (p.on && !e.on) || (p.need && addictions() < (p.need.addict || 0))) return;
       const give = (kind, k, v, put) => {
         if (!p.medal || v < 0) { put(v, p.name); return; }
         const b = best[kind + k];
@@ -862,6 +872,9 @@
       [...pickLvl.options].forEach(o => { o.disabled = +o.value < min; });   // never below what a book has taught
       [...$('select', row).options].forEach(o => { o.disabled = !!o.value && o.value !== spoken[i] && spoken.includes(o.value); });
     });
+    // drug addictions: each drug on one line only
+    const hooked = ADDICT.map(k => st.f[k] || '');
+    ADDICT.forEach((k, i) => [...$(`[data-k="${k}"]`).options].forEach(o => { o.disabled = !!o.value && o.value !== hooked[i] && hooked.includes(o.value); }));
     // injuries: picker offers what is not chosen yet; chosen ones are listed with their effect
     injPick.innerHTML = '<option value="">— add an injury —</option>' +
       INJURIES.filter(x => !st.inj.includes(x.id)).map(x => `<option value="${x.id}">${x.name}</option>`).join('');
@@ -1231,7 +1244,7 @@
     if (r.karma !== undefined && num(st.f.karma, Infinity) > r.karma) miss.push(`Karma ${String(r.karma).replace('-', '−')} or less`);
     if (r.above !== undefined && num(st.f.karma, -Infinity) <= r.above) miss.push(`Karma above ${r.above}`);
     if (r.fluent && langRows.filter(i => st.f['lang' + i] && langLevel(i) >= r.fluent[1]).length < r.fluent[0]) miss.push(`${r.fluent[0]} languages at level ${r.fluent[1] < 5 ? r.fluent[1] + ' or 5' : 5}`);
-    if (r.addict && ADDICT.filter(k => String(st.f[k] || '').trim()).length < r.addict) miss.push(`${r.addict} drug addictions`);
+    if (r.addict && addictions() < r.addict) miss.push(`${r.addict} drug addictions`);
     return miss.length ? 'Needs ' + miss.join(', ') : '';
   };
   earnPick.innerHTML = '<option value="">Choose an earned perk…</option>' +
@@ -1353,6 +1366,11 @@
   function fill() {
     st.pips.mh = +st.f.mental || 0;   // keep the circles in step with the Mental injuries list
     drawAmmo('l'); drawAmmo('r');
+    ADDICT.forEach(k => {
+      const box = $(`[data-k="${k}"]`), own = st.f[k];
+      box.innerHTML = '<option value="">—</option>' + ADDICTIVE.map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
+      if (own && !ADDICTIVE.some(([id]) => id === own)) box.append(new Option(own, own));   // written by hand on an older sheet
+    });
     $$('[data-k]').forEach(i => { const v = st.f[i.dataset.k]; i.value = v == null ? '' : v; });
   }
   root.addEventListener('input', ev => {
