@@ -724,7 +724,7 @@ h1,h2,h3{margin:0;font-weight:inherit}
 /* the lines beside the photo end just under its slanted edge */
 .cs-id input{padding-right:8px}
 .cs-line .w-lv{flex:.4 1 0}
-.cs-line--even{gap:10px}.cs-line.cs-line--even label{flex:1.1 1 0;min-width:max-content}.cs-line--even input{width:0;min-width:46px;flex:1 1 0}.cs-line.cs-line--even label:last-child{flex-grow:.6}.cs-line--even label:last-child input{min-width:30px}.cs-line--even label:not(:last-child) input{padding-right:2px}
+.cs-line.cs-line--even{gap:14px;flex-wrap:nowrap}.cs-line.cs-line--even label{flex:0 0 auto}.cs-line--even label input{width:50px;flex:none;padding-right:2px}.cs-line.cs-line--even label:last-child{flex:1 1 0}.cs-line--even label:last-child input{width:0;min-width:28px;flex:1}   /* Height and Weight short, Age takes the rest */
 .cs-line .w-sex{flex:0 0 auto}.cs-line .w-sex input{width:56px;flex:none}
 /* Flaws: two ruled rows beside Sex */
 .cs-line--flaws,.cs-line--flaws .w-flaws{align-items:flex-start}
@@ -743,7 +743,7 @@ h1,h2,h3{margin:0;font-weight:inherit}
 }
 @media screen and (min-width:1201px) and (max-width:1400px){.cs-char{--pw:165px}}
 @media screen and (min-width:981px) and (max-width:1200px){.cs-char{--pw:145px}.cs-id .cs-line:nth-child(n+3){margin-right:0}.cs-line--wrap{flex-wrap:wrap}.cs-line.cs-line--wrap label{flex:1 1 140px}}
-@media screen and (max-width:760px){.cs-line .w-lv,.cs-line .w-flaws{flex:1 1 100%}.cs-line.cs-line--even{flex-wrap:nowrap}.cs-photo{width:128px;top:2px;right:10px}.cs-char{padding-top:172px}}
+@media screen and (max-width:760px){.cs-line .w-lv,.cs-line .w-flaws{flex:1 1 100%}.cs-line.cs-line--even{gap:9px}.cs-photo{width:128px;top:2px;right:10px}.cs-char{padding-top:172px}}
 @media print{.cs-photo__btn,.cs-photo__x{display:none}}
 
 /* Perk picker: our own dropdown, so perks the soldier can't take yet can be dimmed in every browser */
