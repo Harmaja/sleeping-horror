@@ -1407,7 +1407,18 @@
       box.innerHTML = '<option value="">—</option>' + ADDICTIVE.map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
       if (own && !ADDICTIVE.some(([id]) => id === own)) box.append(new Option(own, own));   // written by hand on an older sheet
     });
-    $('[data-k="flaws"]').onkeydown = ev => { if (ev.key === 'Enter') ev.preventDefault(); };   // the two rows wrap by themselves
+    // Flaws holds two rows: it wraps by itself, takes no line breaks and stops when the rows are full
+    const flaws = $('[data-k="flaws"]'), full = () => flaws.scrollHeight > flaws.clientHeight + 1;
+    let was = '';
+    flaws.onkeydown = ev => { if (ev.key === 'Enter') ev.preventDefault(); };
+    flaws.onbeforeinput = () => { was = flaws.value; };
+    flaws.onscroll = () => { flaws.scrollTop = 0; };
+    flaws.oninput = () => {
+      const now = flaws.value;
+      if (now.length <= was.length || !full()) return;
+      if (now.length === was.length + 1) { const p = flaws.selectionStart - 1; flaws.value = was; flaws.setSelectionRange(p, p); return; }
+      while (full() && flaws.value.length > was.length) flaws.value = flaws.value.slice(0, -1);   // a long paste is cut to fit
+    };
     $$('[data-k]').forEach(i => { const v = st.f[i.dataset.k]; i.value = v == null ? '' : v; });
   }
   root.addEventListener('input', ev => {
