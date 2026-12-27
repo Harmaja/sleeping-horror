@@ -864,7 +864,7 @@
       mhNote = `<b>Level ${mh}:</b> ${MENTAL_TEXT[mh]}` + (fx ? ` Cumulative effect: ${fx}.` : '') +
         (mh >= 10 ? '' : ' Mental points can remove mental damage.');
     }
-    out('mhNote').innerHTML = mhNote;
+    out('mhNote').innerHTML = out('injNote').innerHTML = mhNote;   // under the Mental health circles and under Mental injuries
     // languages: what the chosen level means; a language can be picked on one row only
     const spoken = langRows.map(i => st.f['lang' + i] || '');
     $$('.cs-lang').forEach((row, i) => {

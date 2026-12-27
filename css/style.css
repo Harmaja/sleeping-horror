@@ -681,6 +681,8 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .pips--mh .pip{border-color:var(--red-deep)}
 .pips--mh .pip.is-on{background:var(--red-deep);box-shadow:inset 0 0 0 2px #efe9dc}
 .pips--mh .pip:hover{border-color:var(--red)}
+.cs-injnote{margin:0}.cs-injnote:empty{display:none}
+@media print{.cs-injnote{display:none}}   /* on paper the note is under Mental health only */
 .cs-mhnote td{padding:2px 0 0!important;text-align:left!important;border:0!important}
 .cs-mhnote .cs-gearnote{margin:0;white-space:normal;width:0;min-width:100%}
 .cs-mhnote .cs-gearnote:empty{height:0;min-height:0;padding:0;overflow:hidden}
@@ -719,16 +721,20 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .cs-photo__x{position:absolute;right:8%;top:5.5%;width:26px;height:26px;border:0;border-radius:50%;padding:0;background:rgba(20,18,16,.72);color:#efe9dc;font:400 18px/26px var(--f-body);cursor:pointer;transition:opacity .15s}
 .cs-photo__x:hover{background:var(--red)}
 @media (hover:hover){.cs-photo__x{opacity:0}.cs-photo:hover .cs-photo__x,.cs-photo__x:focus-visible{opacity:1}}
-/* the lines beside the photo end just under its slanted edge; Flaws runs below the photo */
+/* the lines beside the photo end just under its slanted edge */
 .cs-id input{padding-right:8px}
 .cs-line .w-lv{flex:.4 1 0}
-@media print, (min-width:761px){.cs-char .cs-line{margin-bottom:11px}.cs-id .cs-line{margin-bottom:14px}}   /* Flaws clears the photo */
+.cs-line--even{gap:10px}.cs-line.cs-line--even label{flex:1.1 1 0;min-width:max-content}.cs-line--even input{width:0;min-width:46px;flex:1 1 0}.cs-line.cs-line--even label:last-child{flex-grow:.6}.cs-line--even label:last-child input{min-width:30px}.cs-line--even label:not(:last-child) input{padding-right:2px}
+.cs-line .w-sex{flex:0 0 auto}.cs-line .w-sex input{width:56px;flex:none}
+@media print, (min-width:761px){.cs-char .cs-line{margin-bottom:11px}.cs-id .cs-line{margin-bottom:14px}}
 @media print, (min-width:761px){
-  .cs-id .cs-line:not(:last-child){margin-right:calc(var(--pw,215px) - 23px - var(--n,0)*4.1px)}
-  .cs-id .cs-line:nth-child(2){--n:1}.cs-id .cs-line:nth-child(3){--n:2}.cs-id .cs-line:nth-child(4){--n:3}.cs-id .cs-line:nth-child(5){--n:4}
+  .cs-id .cs-line{margin-right:calc(var(--pw,215px) - 23px - var(--n,0)*4.1px)}
+  .cs-id .cs-line:nth-child(2){--n:1}.cs-id .cs-line:nth-child(3){--n:2}.cs-id .cs-line:nth-child(4){--n:3}
+  .cs-id .cs-line:last-child{margin-right:calc(var(--pw,215px) - 20px)}   /* Flaws ends before the photo and its shadow */
 }
-@media screen and (min-width:981px) and (max-width:1200px){.cs-char{--pw:165px}.cs-line--wrap{flex-wrap:wrap}.cs-line.cs-line--wrap label{flex:1 1 140px}}
-@media screen and (max-width:760px){.cs-line .w-lv{flex:1 1 100%}.cs-photo{width:128px;top:2px;right:10px}.cs-char{padding-top:172px}}
+@media screen and (min-width:1201px) and (max-width:1400px){.cs-char{--pw:165px}}
+@media screen and (min-width:981px) and (max-width:1200px){.cs-char{--pw:145px}.cs-id .cs-line:nth-child(n+3){margin-right:0}.cs-line--wrap{flex-wrap:wrap}.cs-line.cs-line--wrap label{flex:1 1 140px}}
+@media screen and (max-width:760px){.cs-line .w-lv,.cs-line .w-flaws{flex:1 1 100%}.cs-line.cs-line--even{flex-wrap:nowrap}.cs-photo{width:128px;top:2px;right:10px}.cs-char{padding-top:172px}}
 @media print{.cs-photo__btn,.cs-photo__x{display:none}}
 
 /* Perk picker: our own dropdown, so perks the soldier can't take yet can be dimmed in every browser */
