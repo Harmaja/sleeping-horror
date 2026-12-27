@@ -253,9 +253,10 @@
     ['Military Monkey', 6, 1, { EN: 7, ST: 6 }, 'Climbing difficulties eased by 3 AG.'],
     ['Fortress of Serenity', 9, 1, { IT: 5, s: { wp: 60 } }, '+20% Psychic Resistance, +2 mental points.', (M, r, e, n) => { M.sec('psy', 20, n); M.mp(2, n); }]
   ];
-  // karmic and honorary perks (rulebook pages 46–49): earned in play, so they never use up the perks from levels.
-  // stat/skill/sec = bonus, dt = {N|F|E: [DT, DR%]}; tiers = Level 1–3 (d100 total 0–100, 101–200, 201–300), on = only while switched on;
-  // need = requirements the sheet can check (statistic, s = skill %, karma = at most, above = karma more than), req = the same in words
+  // karmic and honorary perks (rulebook pages 46–51): earned in play, so they never use up the perks from levels.
+  // stat/skill/sec/hp/ac = bonus, dt = {N|F|E: [DT, DR%]}; tiers = Level 1–3 (d100 total 0–100, 101–200, 201–300), on = only while switched on;
+  // need = requirements the sheet can check (statistic, s = skill %, karma = at most, above = karma more than,
+  // fluent = languages at level 4 or 5, addict = drug addictions listed), req = the same in words
   const EARNED = [
     { id: 'blood-frenzy', name: 'Blood Frenzy', on: true, text: 'Below 50% HP: +3 Melee Damage and DT/DR 1/10 against normal damage.', sec: { melee: 3 }, dt: { N: [1, 10] } },
     { id: 'whatever-it-may-require', name: 'Whatever It May Require', need: { karma: -50 }, req: 'Karma −50, an innocent person died because of you', text: '+10% Speech.', skill: { sp: 10 } },
@@ -274,6 +275,19 @@
     { id: 'guardian-angel', name: 'Guardian Angel', req: 'saved a teammate below zero HP 5 times', text: '+10% First Aid; it heals 3 HP more and takes 3 minutes less (at least 1).', skill: { fa: 10 } },
     { id: 'cornered-animal', name: 'Cornered Animal', on: true, text: 'Life-threatening close combat against three times as many enemies: +2 AP and +5 Melee Damage for 1d10 rounds.', sec: { ap: 2, melee: 5 } },
     { id: 'overwatch', name: 'Overwatch', need: { s: { sg: 100 } }, req: 'Small Guns 100%', text: '+30 hexes to rifle range, targeted shots cost 1 AP less.' },
+    { id: 'silvertongue', name: 'Silvertongue', need: { fluent: 4 }, req: 'speaks four languages fluently', text: '+10% Speech and Infiltration.', skill: { sp: 10, inf: 10 } },
+    { id: 'polyamory-of-drugs', name: 'Polyamory of Drugs', need: { addict: 5 }, req: 'dependent on at least five separate drugs or stimulants', text: '+1 AP, −1 EN permanently.', stat: { EN: -1 }, sec: { ap: 1 } },
+    { id: 'carmageddon', name: 'Carmageddon', req: 'killed over 10 people by running them over with a vehicle', text: '+10% Pilot, Car & Boat, +5% Psychic Resistance.', skill: { pc: 10 }, sec: { psy: 5 } },
+    { id: 'nazi-ambusher', name: 'Nazi Ambusher', text: '+10% Traps, +5% Explosives and Throwing.', skill: { tr: 10, ex: 5, th: 5 } },
+    { id: 'off-with-their-heads', name: 'Off With Their Heads', need: { s: { bg: 80 } }, req: 'Big Guns 80%', text: '+1 CH, +10% Big Guns. Bonus trait: Bloody Mess.', stat: { CH: 1 }, skill: { bg: 10 } },
+    { id: 'bushcrafter', name: 'Bushcrafter', need: { s: { od: 70 } }, req: 'Outdoorsman 70%', text: '+10% Outdoorsman, +5% Traps and Small Guns.', skill: { od: 10, tr: 5, sg: 5 } },
+    { id: 'wiseacre', name: 'Wiseacre', need: { IN: 8 }, req: 'IN 8', text: '−1 CH, +2 language points, +10% Infiltration.', stat: { CH: -1 }, skill: { inf: 10 } },
+    { id: 'religious-zealot', name: 'Religious Zealot', text: '+5% Willpower and Artillery, +1d6 concussion damage with grenades, mines, explosives and artillery fire.', skill: { wp: 5, art: 5 } },
+    { id: 'a-giant-of-a-man', name: 'A Giant of a Man', need: { ST: 8, EN: 8 }, req: 'EN and ST 8, 190 cm or taller', text: '+10 Hit Points, +1 Melee Damage, −15% Infiltration.', hp: 10, skill: { inf: -15 }, sec: { melee: 1 } },
+    { id: 'swindler', name: 'Swindler', need: { karma: -50, s: { st: 60 } }, req: 'Karma −50 or less, Steal 60%', text: '−1 CH, +20% Sneak, +10% Steal. Bonus perk: Bluff Master.', stat: { CH: -1 }, skill: { sn: 20, st: 10 } },
+    { id: 'professor', name: 'Professor', need: { fluent: 5 }, req: 'speaks five languages fluently', text: '+1 LK.', stat: { LK: 1 } },
+    { id: 'beaten-but-not-defeated', name: 'Beaten but Not Defeated', text: '+1 Melee Damage, DT/DR 1/0 against normal damage.', sec: { melee: 1 }, dt: { N: [1, 0] } },
+    { id: 'coward', name: 'Coward', text: '−2 CH, −20% Speech, +10 AC.', ac: 10, stat: { CH: -2 }, skill: { sp: -20 } },
     { id: 'victoria-cross', medal: true, name: 'Victoria Cross', text: '+2 CH, +20% Speech and Willpower.', stat: { CH: 2 }, skill: { sp: 20, wp: 20 } },
     { id: 'military-medal', medal: true, name: 'Military Medal', text: '+10% Willpower, +5% Speech.', skill: { wp: 10, sp: 5 } },
     { id: 'george-cross', medal: true, name: 'George Cross', text: '+1 CH, +10% Speech and Willpower.', stat: { CH: 1 }, skill: { sp: 10, wp: 10 } },
@@ -507,6 +521,7 @@
   ];
   const LANG_ROWS = 6;
   const langRows = Array.from({ length: LANG_ROWS }, (_, i) => i + 1);
+  const ADDICT = [1, 2, 3, 4, 5, 6].map(n => 'drug' + n);   // the Drug addictions lines
   // the level linguistic books have taught in a language (Comprehension: one level more)
   const bookLang = name => st.books.reduce((m, e) => (BOOK_BY[e.id].ling && e.lang === name ? Math.max(m, e.lvl + (bookPlus() ? 1 : 0)) : m), 0);
   // a row's level: the one chosen by hand (kept in st.pips) or what the books have taught, whichever is higher
@@ -728,6 +743,8 @@
         const b = best[kind + k];
         if (!b || v > b[0]) best[kind + k] = [v, p.name, put];
       };
+      if (p.hp) M.hp(p.hp, p.name);
+      if (p.ac) M.ac(p.ac, p.name);
       const skill = p.tiers ? Object.fromEntries(tierSkills(p, e.tier || 1).map(k => [k, 5])) : p.skill;
       Object.entries(p.stat || {}).forEach(([k, v]) => give('stat', k, v, (x, n) => M.stat(k, x, n)));
       Object.entries(skill || {}).forEach(([k, v]) => give('skill', k, v, (x, n) => M.skill(k, x, n)));
@@ -1212,6 +1229,8 @@
     if (r.s) Object.entries(r.s).forEach(([k, v]) => { if (K[k] - (own && p.skill && p.skill[k] || 0) < v) miss.push(`${SKILL[k]} ${v}%`); });
     if (r.karma !== undefined && num(st.f.karma, Infinity) > r.karma) miss.push(`Karma ${String(r.karma).replace('-', '−')} or less`);
     if (r.above !== undefined && num(st.f.karma, -Infinity) <= r.above) miss.push(`Karma above ${r.above}`);
+    if (r.fluent && langRows.filter(i => st.f['lang' + i] && langLevel(i) >= 4).length < r.fluent) miss.push(`${r.fluent} languages at level 4 or 5`);
+    if (r.addict && ADDICT.filter(k => String(st.f[k] || '').trim()).length < r.addict) miss.push(`${r.addict} drug addictions`);
     return miss.length ? 'Needs ' + miss.join(', ') : '';
   };
   earnPick.innerHTML = '<option value="">Choose an earned perk…</option>' +
