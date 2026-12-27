@@ -726,6 +726,15 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .cs-line .w-lv{flex:.4 1 0}
 .cs-line--even{gap:10px}.cs-line.cs-line--even label{flex:1.1 1 0;min-width:max-content}.cs-line--even input{width:0;min-width:46px;flex:1 1 0}.cs-line.cs-line--even label:last-child{flex-grow:.6}.cs-line--even label:last-child input{min-width:30px}.cs-line--even label:not(:last-child) input{padding-right:2px}
 .cs-line .w-sex{flex:0 0 auto}.cs-line .w-sex input{width:56px;flex:none}
+/* Flaws: two ruled rows beside Sex */
+.cs-line--flaws,.cs-line--flaws .w-flaws{align-items:flex-start}
+.cs-line--flaws .w-flaws{line-height:22px}
+.csheet .w-flaws textarea{flex:1;width:100%;min-width:0;height:48px;margin-bottom:-2px;padding:0 6px 0 2px;border:0;border-radius:0;resize:none;overflow:auto;scrollbar-width:none;white-space:pre-wrap;overflow-wrap:anywhere;
+  font:400 14px/24px var(--f-body);color:var(--ink);background:transparent}
+.cs-ruled{position:relative;display:flex;flex:1;min-width:0}
+.cs-ruled::before,.cs-ruled::after{content:"";position:absolute;left:0;right:0;top:21px;border-top:1px solid var(--line);pointer-events:none}
+.cs-ruled::after{top:45px}
+.csheet .w-flaws textarea:focus{outline:0;background-color:rgba(196,86,74,.07)}
 @media print, (min-width:761px){.cs-char .cs-line{margin-bottom:11px}.cs-id .cs-line{margin-bottom:14px}}
 @media print, (min-width:761px){
   .cs-id .cs-line{margin-right:calc(var(--pw,215px) - 23px - var(--n,0)*4.1px)}

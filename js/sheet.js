@@ -1407,6 +1407,7 @@
       box.innerHTML = '<option value="">—</option>' + ADDICTIVE.map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
       if (own && !ADDICTIVE.some(([id]) => id === own)) box.append(new Option(own, own));   // written by hand on an older sheet
     });
+    $('[data-k="flaws"]').onkeydown = ev => { if (ev.key === 'Enter') ev.preventDefault(); };   // the two rows wrap by themselves
     $$('[data-k]').forEach(i => { const v = st.f[i.dataset.k]; i.value = v == null ? '' : v; });
   }
   root.addEventListener('input', ev => {

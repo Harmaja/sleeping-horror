@@ -13,7 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Condensed:wght@300;400;700&family=Special+Elite&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<!-- change ?v= on both files whenever they change, so browsers never mix an old style with a new page -->
+<link rel="stylesheet" href="css/style.css?v=20261227b">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -407,7 +408,7 @@
           <div class="cs-line"><label>Origin<input data-k="origin"></label></div>
           <div class="cs-line cs-line--even"><label>Height<input data-k="height"></label><label>Weight<input data-k="weight"></label><label>Age<input data-k="age"></label></div>
           <div class="cs-line"><label>Hair<input data-k="hair"></label><label>Eyes<input data-k="eyes"></label></div>
-          <div class="cs-line"><label class="w-sex">Sex<input data-k="sex"></label><label class="w-flaws">Flaws<input data-k="flaws"></label></div>
+          <div class="cs-line cs-line--flaws"><label class="w-sex">Sex<input data-k="sex"></label><label class="w-flaws">Flaws<span class="cs-ruled"><textarea data-k="flaws" rows="2"></textarea></span></label></div>
         </div>
         <hr class="cs-dots">
         <div class="cs-line"><label class="w-lv">Level<input type="number" min="1" max="99" data-k="level"></label><label class="cs-rank">Rank<img class="cs-rank__ins" data-out="rankIns" alt="" hidden><select data-k="rank"></select><small class="cs-rank__xp" data-out="rankXp"></small></label></div>
@@ -653,6 +654,6 @@
 
 <script src="js/main.js"></script>
 <script src="js/book.js"></script>
-<script src="js/sheet.js"></script>
+<script src="js/sheet.js?v=20261227b"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Condensed:wght@300;400;700&family=Special+Elite&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261227b">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="sheet-page">
@@ -51,10 +51,14 @@
       const sheet = doc.getElementById('sheet');
       if (!sheet) throw new Error('no sheet');
       doc.querySelectorAll('body > svg').forEach(svg => document.body.prepend(document.importNode(svg, true)));
+      // same file versions (?v=) as the main page
+      const css = 'link[href^="css/style.css"]', href = doc.querySelector(css).getAttribute('href');
+      const link = document.querySelector(css);
+      if (link.getAttribute('href') !== href) link.href = href;
       sheet.classList.remove('reveal');
       slot.replaceWith(document.importNode(sheet, true));
       const s = document.createElement('script');
-      s.src = 'js/sheet.js';
+      s.src = doc.querySelector('script[src^="js/sheet.js"]').getAttribute('src');
       document.body.append(s);
     })
     .catch(() => {
