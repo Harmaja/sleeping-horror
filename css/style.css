@@ -647,7 +647,7 @@ h1,h2,h3{margin:0;font-weight:inherit}
   html.print-sheet body>:not(.print-keep),html.print-sheet .print-keep>:not(.print-keep):not(.csheet){display:none!important}
   html.print-sheet .print-keep{position:static!important;margin:0!important;padding:0!important;max-width:none!important;width:auto!important;min-height:0!important;
     background:none!important;border:0!important;box-shadow:none!important;opacity:1!important;transform:none!important;overflow:visible!important}
-  html.print-sheet .csheet{width:1390px;zoom:.53;margin:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html.print-sheet .csheet{width:1390px;zoom:.52;margin:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   html.print-sheet .cs-box{break-inside:avoid}
 }
 .csheet-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}
@@ -702,6 +702,32 @@ h1,h2,h3{margin:0;font-weight:inherit}
 /* keep the Character heading below the logo in the stain */
 .cs-char{padding-top:124px}
 @media screen and (max-width:760px){.cs-stain{width:80%}.cs-char{padding-top:80px}}
+
+/* Portrait on an old photo card in the Character box's top-right corner. Sizes are % of the card (765 x 1095 px in assets/portrait.psd) */
+.cs-photo{position:absolute;top:-1px;right:8px;width:var(--pw,215px);aspect-ratio:765/1095;transform:rotate(-6.4deg);z-index:2}
+.cs-photo [hidden]{display:none!important}
+.cs-id{clear:both}
+.cs-photo img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;pointer-events:none}
+.cs-photo .cs-photo__shadow{left:-4.18%;top:1.64%;width:103.01%;height:102.01%}
+.cs-photo__card{position:absolute;inset:0;isolation:isolate}
+.cs-photo .cs-photo__pic{left:5.23%;top:3.74%;width:89.41%;height:92.6%;object-fit:cover;mix-blend-mode:multiply}
+.cs-photo .cs-photo__light{mix-blend-mode:screen}
+.cs-photo__btn{position:absolute;inset:0;border:0;padding:0;background:none;cursor:pointer;font:500 12px/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:#8a8172}
+.cs-photo__btn:hover{color:var(--red)}
+.cs-photo.has-pic .cs-photo__btn{font-size:0}
+.cs-photo__btn:focus-visible,.cs-photo__x:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.cs-photo__x{position:absolute;right:8%;top:5.5%;width:26px;height:26px;border:0;border-radius:50%;padding:0;background:rgba(20,18,16,.72);color:#efe9dc;font:400 18px/26px var(--f-body);cursor:pointer;transition:opacity .15s}
+.cs-photo__x:hover{background:var(--red)}
+@media (hover:hover){.cs-photo__x{opacity:0}.cs-photo:hover .cs-photo__x,.cs-photo__x:focus-visible{opacity:1}}
+/* the lines beside the photo end just under its slanted edge; Flaws runs below the photo */
+.cs-id input{padding-right:8px}
+@media print, (min-width:761px){
+  .cs-id .cs-line:not(:last-child){margin-right:calc(var(--pw,215px) - 23px - var(--n,0)*3.5px)}
+  .cs-id .cs-line:nth-child(2){--n:1}.cs-id .cs-line:nth-child(3){--n:2}.cs-id .cs-line:nth-child(4){--n:3}.cs-id .cs-line:nth-child(5){--n:4}
+}
+@media screen and (min-width:981px) and (max-width:1200px){.cs-char{--pw:165px}.cs-line .w-xp{flex:0 0 auto}.w-xp output{min-width:44px}}
+@media screen and (max-width:760px){.cs-photo{width:128px;top:2px;right:10px}.cs-char{padding-top:172px}}
+@media print{.cs-photo__btn,.cs-photo__x{display:none}}
 
 /* Perk picker: our own dropdown, so perks the soldier can't take yet can be dimmed in every browser */
 .pk{position:relative;flex:1;min-width:0}
@@ -795,11 +821,12 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .sbook__ling .seg{white-space:nowrap}
 @media print{   /* one A4 page: tighter boxes */
   .cs-box{padding-top:16px;padding-bottom:14px}
-  .cs-char{padding-top:104px}
+  .cs-char{padding-top:122px}
   .cs-lang__fx{line-height:1.25}
 }
 @media print{   /* every listed injury makes the sheet taller: scale it down so it stays on one page */
-  html.print-sheet .csheet:has(.cs-inj li){zoom:.51}
+  html.print-sheet .csheet:has(.cs-inj li){zoom:.5}
+  html.print-sheet .csheet:has(.cs-inj li:nth-child(2)){zoom:.485}
   html.print-sheet .csheet:has(.cs-inj li:nth-child(3)){zoom:.47}
   html.print-sheet .csheet:has(.cs-inj li:nth-child(6)){zoom:.41}
 }

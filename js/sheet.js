@@ -545,15 +545,18 @@
   }
 
   /* ---------- state ---------- */
-  const DEFAULT = () => ({ f: { level: 1, rank: 'Recruit', mental: 0, trait: '' }, pips: {}, tags: [], perks: [], earned: [], books: [], inj: [], xsp: 0, time: 'day' });
+  const DEFAULT = () => ({ f: { level: 1, rank: 'Recruit', mental: 0, trait: '' }, pips: {}, tags: [], perks: [], earned: [], books: [], inj: [], xsp: 0, time: 'day', photo: '' });
   let st = DEFAULT();
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.f) st = Object.assign(DEFAULT(), s); } catch (e) { /* ignore */ }
+  // the portrait is kept in the sheet itself as a small JPEG, so Save file takes it along; nothing is loaded from elsewhere
+  const PHOTO_OK = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
   // older sheets kept the smocks, Baumkleid, snow suit and Battle Jerkin under Other: move them to Over the armor
   function upgrade(s) {
     if (!s.f.over && s.f.other && GEAR.over.some(g => g.id === s.f.other)) {
       s.f.over = s.f.other; s.f.other = '';
       if (s.pips) { s.pips.overC = s.pips.otherC || 0; s.pips.otherC = 0; }
     }
+    if (!PHOTO_OK.test(s.photo)) s.photo = '';
     // addictions used to be written by hand: a known drug becomes its choice on the list, anything else stays as written
     ADDICT.forEach(k => {
       if (!s.f[k]) return;
@@ -1362,10 +1365,43 @@
     if (ev.target.matches('[data-lang-level]')) st.pips['lang' + ev.target.closest('.cs-lang').dataset.lang] = +ev.target.value;
   });
 
+  /* ---------- portrait ---------- */
+  const photoBox = $('.cs-photo'), photoIn = $('[data-photo="file"]');
+  function drawPhoto() {
+    const pic = out('photo'), has = !!st.photo;
+    if (has) pic.src = st.photo; else pic.removeAttribute('src');
+    pic.hidden = !has;
+    $('[data-photo="remove"]').hidden = !has;
+    photoBox.classList.toggle('has-pic', has);
+    $('[data-photo="pick"]').textContent = has ? 'Change photo' : 'Add photo';
+  }
+  $('[data-photo="pick"]').addEventListener('click', () => { photoIn.value = ''; photoIn.click(); });
+  $('[data-photo="remove"]').addEventListener('click', () => { st.photo = ''; drawPhoto(); save(); });
+  photoIn.addEventListener('change', () => {
+    const file = photoIn.files[0]; if (!file) return;
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {   // crop to the card's picture area (684 x 1014 in the PSD) and keep it small enough for the browser's storage
+      const W = 684, H = 1014, c = document.createElement('canvas'), g = c.getContext('2d');
+      const k = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+      c.width = W; c.height = H;
+      g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);   // transparent pictures: white lets the card show through
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+      const px = g.getImageData(0, 0, W, H), d = px.data;   // black and white, like the photos of the time
+      for (let n = 0; n < d.length; n += 4) d[n] = d[n + 1] = d[n + 2] = .299 * d[n] + .587 * d[n + 1] + .114 * d[n + 2];
+      g.putImageData(px, 0, 0);
+      URL.revokeObjectURL(url);
+      st.photo = c.toDataURL('image/jpeg', .85);
+      drawPhoto(); save();
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); alert('This file could not be opened as a picture. Try a JPG or PNG.'); };
+    img.src = url;
+  });
+
   /* ---------- inputs ---------- */
   function fill() {
     st.pips.mh = +st.f.mental || 0;   // keep the circles in step with the Mental injuries list
-    drawAmmo('l'); drawAmmo('r');
+    drawAmmo('l'); drawAmmo('r'); drawPhoto();
     ADDICT.forEach(k => {
       const box = $(`[data-k="${k}"]`), own = st.f[k];
       box.innerHTML = '<option value="">—</option>' + ADDICTIVE.map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
