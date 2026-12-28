@@ -182,6 +182,7 @@ h1,h2,h3{margin:0;font-weight:inherit}
   height:max(111vw,calc(100% + var(--oy) + 150px));object-fit:cover;object-position:45% 0;will-change:transform}
 .winlight--shadow{opacity:.16}
 .winlight--light{opacity:.4;mix-blend-mode:soft-light}
+.winlight--mission.winlight--shadow{opacity:.192}.winlight--mission.winlight--light{opacity:.48}   /* 20% stronger than in the other sections */
 .winlight--mission img{--ox:max(10vw,90px);--oy:max(10vw,150px);width:calc(110vw + var(--ox));height:calc(100% + var(--oy) + 150px);object-fit:fill}   /* one soft beam: stretched to the section */
 
 /* =========================================================
