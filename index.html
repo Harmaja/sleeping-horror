@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Condensed:wght@300;400;700&family=Special+Elite&display=swap" rel="stylesheet">
 <!-- change ?v= on both files whenever they change, so browsers never mix an old style with a new page -->
-<link rel="stylesheet" href="css/style.css?v=20261228c">
+<link rel="stylesheet" href="css/style.css?v=20261228e">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -237,6 +237,9 @@
 <!-- ============ ENEMY INTEL ============ -->
 <section class="sec sec--paper sec--intel" id="intel">
   <div class="intel__bg" aria-hidden="true"><img src="assets/img/intel-head.jpg" alt="" width="1200" height="1571" loading="lazy"></div>
+  <!-- light through a window, as in Mission but with its own mask -->
+  <div class="winlight winlight--shadow winlight--intel" aria-hidden="true"><img src="assets/img/window2-shadow.png" alt="" data-parallax="0.12" data-parallax-x="0.06"></div>
+  <div class="winlight winlight--light winlight--intel" aria-hidden="true"><img src="assets/img/window2-light.png" alt="" data-parallax="0.12" data-parallax-x="0.06"></div>
   <div class="wrap grid-2">
     <div class="reveal">
       <h2 class="label label--paper"><svg><use href="#dagger"/></svg>Enemy Intel</h2>
@@ -254,7 +257,7 @@
       </div>
     </div>
     <div class="intel__monster" aria-hidden="true">
-      <img src="assets/img/monster.jpg" alt="" width="760" height="1270" loading="lazy">
+      <img src="assets/img/monster-mul.jpg" alt="" width="760" height="1270" loading="lazy">
     </div>
   </div>
 
@@ -656,8 +659,8 @@
   </div>
 </dialog>
 
-<script src="js/main.js?v=20261228c"></script>
+<script src="js/main.js?v=20261228e"></script>
 <script src="js/book.js"></script>
-<script src="js/sheet.js?v=20261228c"></script>
+<script src="js/sheet.js?v=20261228e"></script>
 </body>
 </html>
