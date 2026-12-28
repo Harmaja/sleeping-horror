@@ -169,17 +169,26 @@ h1,h2,h3{margin:0;font-weight:inherit}
 /* =========================================================
    Mission
    ========================================================= */
-.sec--mission{overflow:hidden;padding-top:150px;min-height:56vw}
+.sec--mission{overflow:hidden;padding-top:150px;padding-bottom:max(165px,calc(var(--cw)*.172 + 14px));min-height:56vw}   /* bottom room for the string of the seal */
 .sec--mission > .wrap{position:static}
 .mission__stamp{position:absolute;left:50%;top:-8px;width:calc(var(--cw)*.16);transform:translateX(-50%) rotate(-4deg);z-index:3;opacity:.9}
 .mission__map{position:absolute;top:0;bottom:0;left:calc(50% - 10px);right:0;overflow:hidden;z-index:1}
 .mission__map img{position:absolute;top:0;left:0;height:100%;width:auto;max-width:none;filter:drop-shadow(0 6px 8px rgba(60,40,20,.25))}
 .sec--mission .grid-2 > .reveal{position:relative;z-index:2}
+/* window light: over the paper and the map, under the text; fades out before the fold */
+.winlight{position:absolute;inset:0;overflow:hidden;z-index:1;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to top,transparent,#000 260px);mask-image:linear-gradient(to top,transparent,#000 260px)}
+.winlight img{--ox:max(14.85vw,90px);--oy:max(14.65vw,160px);position:absolute;left:calc(var(--ox)*-1);top:calc(var(--oy)*-1);width:calc(125.2vw + var(--ox));max-width:none;
+  height:max(92.7vw,calc(100% + var(--oy) + 150px));object-fit:cover;object-position:35% 0;will-change:transform}
+.winlight--shadow{opacity:.2}
+.winlight--light{opacity:.5;mix-blend-mode:soft-light}
 
 /* =========================================================
    Execution
    ========================================================= */
 .sec--execution{padding-top:110px}
+/* wax seal over the fold between Mission and Execution: 50.5% = centre of the wax in the image */
+.seal{position:absolute;top:0;left:calc((100% - min(var(--wrap),88vw))/2 - var(--sw)*.31);--sw:max(190px,calc(var(--cw)*.22));width:var(--sw);height:auto;transform:translateY(-50.5%);z-index:3;pointer-events:none}
 .execution__portrait{position:sticky;top:90px;justify-self:end;width:calc(var(--cw)*.537)}
 .execution__portrait img{mix-blend-mode:multiply;width:100%;
   -webkit-mask:radial-gradient(ellipse 50% 52% at 50% 46%,#000 70%,transparent 100%);mask:radial-gradient(ellipse 50% 52% at 50% 46%,#000 70%,transparent 100%)}
@@ -298,6 +307,7 @@ h1,h2,h3{margin:0;font-weight:inherit}
   .hero__title{letter-spacing:.22em;margin-bottom:36px}
   .situation__banner{margin-top:0;justify-self:center;width:200px;order:2}
   .sec--mission{min-height:0;padding-bottom:0}
+  .seal{--sw:150px;left:0}
   .mission__map{position:relative;left:auto;right:auto;margin:0 -6vw;overflow:visible}
   .mission__map img{position:relative;height:auto;width:120%;left:-4%}
   .mission__stamp{left:auto;right:6vw;transform:rotate(-4deg);width:110px;top:-6px}

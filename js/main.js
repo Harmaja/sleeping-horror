@@ -179,7 +179,7 @@
       px.forEach(el => {
         const r = el.parentElement.getBoundingClientRect();
         const center = r.top + r.height / 2 - vh / 2;
-        el.style.transform = `translate3d(0, ${(-center * +el.dataset.parallax).toFixed(1)}px, 0)`;
+        el.style.transform = `translate3d(${(-center * (+el.dataset.parallaxX || 0)).toFixed(1)}px, ${(-center * +el.dataset.parallax).toFixed(1)}px, 0)`;
       });
       ticking = false;
     };
