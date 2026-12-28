@@ -182,7 +182,7 @@ h1,h2,h3{margin:0;font-weight:inherit}
   height:max(111vw,calc(100% + var(--oy) + 150px));object-fit:cover;object-position:45% 0;will-change:transform}
 .winlight--shadow{opacity:.16}
 .winlight--light{opacity:.4;mix-blend-mode:soft-light}
-.winlight--mission.winlight--shadow{opacity:.192}.winlight--mission.winlight--light{opacity:.48}   /* 20% stronger than in the other sections */
+.winlight--mission.winlight--shadow{opacity:.192}.winlight--mission.winlight--light{opacity:.48}   /* 20% stronger than in Execution */
 .winlight--mission img{--ox:max(10vw,90px);--oy:max(10vw,150px);width:calc(110vw + var(--ox));height:calc(100% + var(--oy) + 150px);object-fit:fill}   /* one soft beam: stretched to the section */
 
 /* =========================================================
@@ -225,13 +225,8 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .intel__bg{position:absolute;top:40px;left:calc(50% - var(--cw)*.66);width:calc(var(--cw)*.8);opacity:.3;mix-blend-mode:multiply;pointer-events:none;z-index:0;filter:sepia(.3) contrast(1.25);
   -webkit-mask:linear-gradient(180deg,#000 70%,transparent);mask:linear-gradient(180deg,#000 70%,transparent)}
 .intel__bg img{width:100%}
-/* window light: covers the text part of the section and fades out over the faction cards; the wraps have no z-index so that the pictures still blend with the lit paper */
-.sec--intel>.wrap{z-index:auto}
-.winlight--intel{z-index:0;bottom:auto;height:max(78vw,1000px);-webkit-mask-image:linear-gradient(to top,transparent,#000 34%);mask-image:linear-gradient(to top,transparent,#000 34%)}
-.winlight--intel img{--ox:max(14.85vw,90px);--oy:max(14.65vw,160px);width:calc(125.2vw + var(--ox));height:max(92.7vw,calc(100% + var(--oy) + 130px));object-position:35% 0}
-/* monster-mul.jpg is the picture divided by the paper colour, multiplied over the lit paper by its box */
-.intel__monster{position:sticky;mix-blend-mode:multiply;top:70px;align-self:start;justify-self:start;width:calc(var(--cw)*.516)}
-.intel__monster img{width:100%;margin:0 auto;animation:hover 8s ease-in-out infinite;
+.intel__monster{position:sticky;top:70px;align-self:start;justify-self:start;width:calc(var(--cw)*.516)}
+.intel__monster img{mix-blend-mode:multiply;width:100%;margin:0 auto;animation:hover 8s ease-in-out infinite;
   -webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 70%,transparent 100%);mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 70%,transparent 100%)}
 @keyframes hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
 .factions{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,3vw,36px);margin-top:80px}
