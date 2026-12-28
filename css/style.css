@@ -182,15 +182,21 @@ h1,h2,h3{margin:0;font-weight:inherit}
   height:max(111vw,calc(100% + var(--oy) + 150px));object-fit:cover;object-position:45% 0;will-change:transform}
 .winlight--shadow{opacity:.16}
 .winlight--light{opacity:.4;mix-blend-mode:soft-light}
+.winlight--mission img{--ox:max(10vw,90px);--oy:max(10vw,150px);width:calc(110vw + var(--ox));height:calc(100% + var(--oy) + 150px);object-fit:fill}   /* one soft beam: stretched to the section */
 
 /* =========================================================
    Execution
    ========================================================= */
 .sec--execution{padding-top:110px}
+/* window light: fades in after the fold; the wrap has no z-index so that the portrait still blends with the lit paper */
+.sec--execution>.wrap{z-index:auto}
+.sec--execution .grid-2>.reveal:last-child{position:relative;z-index:1}
+.winlight--execution{z-index:0;-webkit-mask-image:linear-gradient(transparent,#000 260px);mask-image:linear-gradient(transparent,#000 260px)}
 /* wax seal over the fold between Mission and Execution: 50.5% = centre of the wax in the image */
 .seal{position:absolute;top:0;left:calc((100% - min(var(--wrap),88vw))/2 - var(--sw)*.31);--sw:max(190px,calc(var(--cw)*.22));width:var(--sw);height:auto;transform:translateY(-50.5%);z-index:3;pointer-events:none}
-.execution__portrait{position:sticky;top:90px;justify-self:end;width:calc(var(--cw)*.537)}
-.execution__portrait img{mix-blend-mode:multiply;width:100%;
+/* himmler-mul.jpg is the picture divided by the paper colour, multiplied over the lit paper by its sticky box */
+.execution__portrait{position:sticky;mix-blend-mode:multiply;top:90px;justify-self:end;width:calc(var(--cw)*.537)}
+.execution__portrait img{width:100%;
   -webkit-mask:radial-gradient(ellipse 50% 52% at 50% 46%,#000 70%,transparent 100%);mask:radial-gradient(ellipse 50% 52% at 50% 46%,#000 70%,transparent 100%)}
 
 /* =========================================================

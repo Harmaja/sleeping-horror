@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Condensed:wght@300;400;700&family=Special+Elite&display=swap" rel="stylesheet">
 <!-- change ?v= on both files whenever they change, so browsers never mix an old style with a new page -->
-<link rel="stylesheet" href="css/style.css?v=20261228f">
+<link rel="stylesheet" href="css/style.css?v=20261228g">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -164,17 +164,20 @@
     </div>
   </div>
   <!-- light through a window: shadow and light masks, moved slowly with the scroll (js/main.js) -->
-  <div class="winlight winlight--shadow" aria-hidden="true"><img src="assets/img/window2-shadow.png" alt="" data-parallax="0.12" data-parallax-x="0.06"></div>
-  <div class="winlight winlight--light" aria-hidden="true"><img src="assets/img/window2-light.png" alt="" data-parallax="0.12" data-parallax-x="0.06"></div>
+  <div class="winlight winlight--shadow winlight--mission" aria-hidden="true"><img src="assets/img/window3-shadow.png" alt="" data-parallax="0.12" data-parallax-x="0.06"></div>
+  <div class="winlight winlight--light winlight--mission" aria-hidden="true"><img src="assets/img/window3-light.png" alt="" data-parallax="0.12" data-parallax-x="0.06"></div>
   <div class="fold" aria-hidden="true"></div>
 </section>
 
 <!-- ============ EXECUTION ============ -->
 <section class="sec sec--paper sec--execution" id="execution">
   <img class="seal" src="assets/img/seal.png" alt="" aria-hidden="true" width="750" height="1168" loading="lazy">
+  <!-- light through a window, as in Mission but with its own mask -->
+  <div class="winlight winlight--shadow winlight--execution" aria-hidden="true"><img src="assets/img/window2-shadow.png" alt="" data-parallax="0.12" data-parallax-x="0.06"></div>
+  <div class="winlight winlight--light winlight--execution" aria-hidden="true"><img src="assets/img/window2-light.png" alt="" data-parallax="0.12" data-parallax-x="0.06"></div>
   <div class="wrap grid-2">
     <div class="execution__portrait reveal">
-      <img src="assets/img/himmler.jpg" alt="Heinrich Himmler – target: assassinate" width="790" height="930" loading="lazy">
+      <img src="assets/img/himmler-mul.jpg" alt="Heinrich Himmler – target: assassinate" width="790" height="930" loading="lazy">
     </div>
     <div class="reveal">
       <h2 class="label label--paper"><svg><use href="#dagger"/></svg>Execution</h2>
@@ -659,8 +662,8 @@
   </div>
 </dialog>
 
-<script src="js/main.js?v=20261228f"></script>
+<script src="js/main.js?v=20261228g"></script>
 <script src="js/book.js"></script>
-<script src="js/sheet.js?v=20261228f"></script>
+<script src="js/sheet.js?v=20261228g"></script>
 </body>
 </html>
