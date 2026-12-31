@@ -114,6 +114,71 @@
   }, { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('section[id]').forEach(s => links.has(s.id) && activeObs.observe(s));
 
+  /* ---- Dust floating in the light at the edges of the dark sections ---- */
+  document.querySelectorAll('canvas.dust').forEach(cv => {
+    const ctx = cv.getContext('2d');
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    // one soft speck, drawn at different sizes
+    const speck = document.createElement('canvas');
+    speck.width = speck.height = 32;
+    const sc = speck.getContext('2d'), g = sc.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, 'rgba(255,236,200,1)');
+    g.addColorStop(.35, 'rgba(255,226,180,.55)');
+    g.addColorStop(1, 'rgba(255,220,170,0)');
+    sc.fillStyle = g; sc.fillRect(0, 0, 32, 32);
+
+    let W = 0, H = 0, motes = [], raf = 0, last = 0, t = 0;
+    const make = () => {
+      const blurred = Math.random() < .12;              // a few near ones, large and faint
+      return {
+        side: Math.random() < .5 ? 0 : 1,
+        d: Math.pow(Math.random(), 1.5),                // distance from the edge, 0–1 of the band
+        y: Math.random(),
+        r: blurred ? rnd(5, 9) : rnd(1.5, 3.6),
+        a: blurred ? rnd(.08, .16) : rnd(.45, .95),
+        vy: rnd(-7, 3), sway: rnd(8, 26), sp: rnd(.12, .35), ph: rnd(0, 6.28),
+        tw: rnd(.25, .8), tp: rnd(0, 6.28)
+      };
+    };
+    const size = () => {
+      const w = cv.clientWidth, h = cv.clientHeight;
+      if (!w || !h || (w === W && h === H)) return;
+      const k = Math.min(devicePixelRatio || 1, 1.5);
+      W = w; H = h; cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      const n = Math.round(Math.min(200, Math.max(40, W * H / 9000)));
+      while (motes.length < n) motes.push(make());
+      motes.length = n;
+      draw();
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      const band = Math.max(W * .27, 90);
+      for (const m of motes) {
+        const x0 = m.d * band + Math.sin(t * m.sp + m.ph) * m.sway;
+        const x = m.side ? W - x0 : x0;
+        const y = (((m.y * H + t * m.vy) % H) + H) % H;
+        const edge = Math.min(1, Math.max(0, 1 - x0 / (band * 1.1)) * 1.6);   // fades out towards the text
+        const ends = Math.min(1, y / 120, (H - y) / 120);                    // and at the seams
+        const twinkle = .55 + .45 * Math.sin(t * m.tw + m.tp);
+        ctx.globalAlpha = Math.max(0, m.a * edge * ends * twinkle);
+        ctx.drawImage(speck, x - m.r, y - m.r, m.r * 2, m.r * 2);
+      }
+    };
+    const tick = now => {
+      raf = requestAnimationFrame(tick);
+      if (now - last < 30) return;                      // about 30 frames a second is enough for slow dust
+      t += Math.min(.1, (now - last) / 1000); last = now;
+      draw();
+    };
+    new ResizeObserver(size).observe(cv);
+    if (reduce) return;                                 // stands still
+    new IntersectionObserver(([e]) => {                 // moves only while on screen
+      cancelAnimationFrame(raf);
+      if (e.isIntersecting) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    }).observe(cv);
+  });
+
   /* ---- Reveal on scroll ---- */
   const revealObs = new IntersectionObserver(entries => {
     entries.forEach(e => {

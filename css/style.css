@@ -91,6 +91,8 @@ h1,h2,h3{margin:0;font-weight:inherit}
 }
 
 /* leather seams with stitching */
+/* dust in the light, drawn by js/main.js; behind the text */
+.dust{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .seam{position:absolute;left:0;right:0;height:58px;z-index:5;pointer-events:none;
   background:linear-gradient(180deg,#0f100b,#24261c 45%,#121309);
   box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 -1px 0 rgba(0,0,0,.7) inset}
@@ -182,7 +184,7 @@ h1,h2,h3{margin:0;font-weight:inherit}
   height:max(111vw,calc(100% + var(--oy) + 150px));object-fit:cover;object-position:45% 0;will-change:transform}
 .winlight--shadow{opacity:.16}
 .winlight--light{opacity:.4;mix-blend-mode:soft-light}
-.winlight--mission.winlight--shadow{opacity:.192}.winlight--mission.winlight--light{opacity:.48}   /* 20% stronger than in Execution */
+.winlight--mission.winlight--shadow{opacity:.27}.winlight--mission.winlight--light{opacity:.68}   /* stronger than in Execution: the mask is softer */
 .winlight--mission img{--ox:max(10vw,90px);--oy:max(10vw,150px);width:calc(110vw + var(--ox));height:calc(100% + var(--oy) + 150px);object-fit:fill}   /* one soft beam: stretched to the section */
 
 /* =========================================================
