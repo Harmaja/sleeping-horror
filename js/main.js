@@ -121,12 +121,18 @@
   document.querySelectorAll('.dust').forEach(box => {
     const cv = box.querySelector('canvas'), ctx = cv.getContext('2d'), sec = box.parentElement;
     const rnd = (a, b) => a + Math.random() * (b - a);
+    // on the light paper of Enemy Intel the specks are softer, larger to make room for the soft edge, fainter and slower
+    const soft = sec.id === 'intel', grow = soft ? 1.9 : 1, fade = soft ? .92 : 1, pace = soft ? .45 : 1;
     // one soft speck, drawn at different sizes
     const speck = document.createElement('canvas');
     speck.width = speck.height = 64;
     const sc = speck.getContext('2d'), g = sc.createRadialGradient(32, 32, 0, 32, 32, 32);
     g.addColorStop(0, 'rgba(184,70,62,1)');
-    g.addColorStop(.5, 'rgba(154,52,48,.8)');
+    if (soft) {
+      g.addColorStop(.25, 'rgba(166,60,54,.62)');
+      g.addColorStop(.55, 'rgba(150,50,46,.22)');
+      g.addColorStop(.8, 'rgba(130,42,38,.05)');
+    } else g.addColorStop(.5, 'rgba(154,52,48,.8)');
     g.addColorStop(1, 'rgba(108,34,32,0)');
     sc.fillStyle = g; sc.fillRect(0, 0, 64, 64);
 
@@ -151,7 +157,7 @@
         d: Math.pow(Math.random(), 1.5),                // distance from the edge, 0–1 of the zone's band
         y: Math.random(),
         c: Math.random() + Math.random() - 1,           // sideways place in the cloud, -1–1, densest in the middle
-        r, a,
+        r: r * grow, a: a * fade,
         vy, sp, sway: rnd(8, 30), ph: rnd(0, 6.28),
         tw: rnd(.25, .8), tp: rnd(0, 6.28)
       };
@@ -216,7 +222,7 @@
       raf = requestAnimationFrame(tick);
       const scrolled = offset() !== seen;               // while scrolling every frame, otherwise about 30 a second is enough
       if (!scrolled && (reduce || now - last < 30)) return;
-      if (!reduce) t += Math.min(.1, (now - last) / 1000);
+      if (!reduce) t += pace * Math.min(.1, (now - last) / 1000);
       last = now;
       draw();
     };
