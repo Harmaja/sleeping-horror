@@ -282,20 +282,20 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .footer__motto{font:400 16px/1 var(--f-type);letter-spacing:.3em;text-transform:uppercase;color:var(--tan-soft)}
 .footer p{max-width:620px;margin:0 auto 10px}
 /* end of the main page: paper, the picture multiplied on it against the right edge */
-.footer--end{--end:clamp(620px,72vw,1500px);position:relative;isolation:isolate;overflow:hidden;text-align:left;padding:0;min-height:calc(var(--end)*.722);display:flex;align-items:center;
+.footer--end{--end:clamp(620px,72vw,1500px);position:relative;isolation:isolate;overflow:hidden;text-align:left;padding:0;min-height:calc(var(--end)*.6135);display:flex;align-items:center;
   background:url(../assets/img/paper_seamless.jpg) center/520px,var(--paper);color:var(--ink);font-size:15px}
 .footer--end::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
   background:linear-gradient(180deg,rgba(20,12,8,.5),transparent 34px),radial-gradient(ellipse at center,transparent 55%,rgba(90,75,45,.16) 100%)}
-.footer--end .footer__end{position:absolute;right:0;bottom:0;width:var(--end);aspect-ratio:2000/1444;overflow:hidden;mix-blend-mode:multiply;pointer-events:none;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%),linear-gradient(transparent,#000 24%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 22%),linear-gradient(transparent,#000 24%);mask-composite:intersect}
+.footer--end .footer__end{position:absolute;right:0;bottom:0;width:var(--end);aspect-ratio:2000/1227;overflow:hidden;mix-blend-mode:multiply;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%),linear-gradient(transparent,#000 7%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 22%),linear-gradient(transparent,#000 7%);mask-composite:intersect}
 .footer__end img{width:100%;max-width:none;margin:0;opacity:1;transform:scale(1.012)}   /* a little larger than the frame: js/main.js shakes it like film in the gate */
 .footer__end canvas{position:absolute;inset:0;width:100%;height:100%;   /* grain, scratches and dust: strongest on the hand, gone before the edges so that no box shows */
-  --film:radial-gradient(ellipse 60% 50% at 72% 53%,#000 15%,rgba(0,0,0,.8) 35%,rgba(0,0,0,.42) 57%,rgba(0,0,0,.13) 78%,rgba(0,0,0,.03) 90%,transparent);-webkit-mask-image:var(--film);mask-image:var(--film)}
+  --film:radial-gradient(ellipse 60% 52% at 72% 47%,#000 15%,rgba(0,0,0,.8) 35%,rgba(0,0,0,.42) 57%,rgba(0,0,0,.13) 78%,rgba(0,0,0,.03) 90%,transparent);-webkit-mask-image:var(--film);mask-image:var(--film)}
 .footer--end .footer__badge{width:clamp(68px,calc(var(--cw)*.092),108px);margin:0 0 34px;opacity:1}
 .footer--end p{max-width:min(370px,32vw);text-wrap:balance;margin:0;color:var(--ink-soft)}
-.footer--end .footer__motto{max-width:none;margin:0 0 22px;font-size:clamp(22px,calc(var(--cw)*.031),36px);line-height:1.3;letter-spacing:.16em;color:var(--red-deep)}
+.footer--end .footer__motto{max-width:none;margin:0 0 22px;font-size:clamp(18px,calc(var(--cw)*.0248),29px);line-height:1.3;letter-spacing:.16em;color:var(--red-deep)}
 @media (max-width:820px){
-  .footer--end{--end:max(124vw,460px);display:block;min-height:0;padding:90px 0 calc(var(--end)*.66)}
+  .footer--end{--end:max(124vw,460px);display:block;min-height:0;padding:90px 0 calc(var(--end)*.58)}
   .footer--end p{max-width:440px}
 }
 
