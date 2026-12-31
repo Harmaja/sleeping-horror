@@ -234,6 +234,71 @@
     }).observe(box);
   });
 
+  /* ---- Old cine film on the last picture: living grain, a faint flicker, a shaky gate, a scratch or a hair now and then ---- */
+  document.querySelectorAll('.footer__end').forEach(box => {
+    const img = box.querySelector('img'), cv = box.querySelector('canvas'), ctx = cv.getContext('2d');
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    // one tile of grain, laid at a new place for every frame
+    const S = 256, tile = document.createElement('canvas');
+    tile.width = tile.height = S;
+    const tc = tile.getContext('2d'), px = tc.createImageData(S, S);
+    for (let i = 0; i < px.data.length; i += 4) {
+      const v = (Math.random() + Math.random() + Math.random()) / 1.5 - 1;   // -1–1, mostly near 0
+      px.data[i] = px.data[i + 1] = px.data[i + 2] = v > 0 ? 255 : 20;
+      px.data[i + 3] = Math.abs(v) * (v > 0 ? 74 : 88);
+    }
+    tc.putImageData(px, 0, 0);
+
+    let W = 0, H = 0, raf = 0, last = 0, scratches = [];
+    const size = () => {
+      const w = Math.round(box.clientWidth * .8), h = Math.round(box.clientHeight * .8);   // slightly coarse, like small-gauge film
+      if (!w || !h || (w === W && h === H)) return;
+      W = cv.width = w; H = cv.height = h;
+      frame(true);
+    };
+    const frame = still => {
+      ctx.clearRect(0, 0, W, H);
+      const ox = -Math.floor(rnd(0, S)), oy = -Math.floor(rnd(0, S));
+      for (let y = oy; y < H; y += S) for (let x = ox; x < W; x += S) ctx.drawImage(tile, x, y);
+      if (still) return;
+
+      // scratches run down the film for a while and wander a little
+      if (scratches.length < 2 && Math.random() < .035) scratches.push({ x: rnd(.25, .97) * W, n: Math.round(rnd(5, 26)), light: Math.random() < .7, a: rnd(.16, .38) });
+      scratches = scratches.filter(s => s.n-- > 0);
+      ctx.lineWidth = 1;
+      for (const s of scratches) {
+        s.x += rnd(-.9, .9);
+        ctx.strokeStyle = s.light ? `rgba(255,255,255,${s.a})` : `rgba(30,24,20,${s.a * .6})`;
+        ctx.beginPath(); ctx.moveTo(s.x, 0); ctx.lineTo(s.x + rnd(-1, 1), H); ctx.stroke();
+      }
+      // dust and hairs are there for one frame only
+      if (Math.random() < .3) for (let i = Math.ceil(rnd(0, 3)); i--;) {
+        ctx.fillStyle = Math.random() < .5 ? `rgba(255,255,255,${rnd(.4, .8)})` : `rgba(30,24,20,${rnd(.25, .5)})`;
+        ctx.beginPath(); ctx.ellipse(rnd(.2, 1) * W, rnd(0, 1) * H, rnd(.6, 2.4), rnd(.6, 1.6), rnd(0, 3), 0, 6.29); ctx.fill();
+      }
+      if (Math.random() < .04) {
+        const x = rnd(.3, .95) * W, y = rnd(.1, .9) * H;
+        ctx.strokeStyle = `rgba(30,24,20,${rnd(.3, .5)})`;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + rnd(-22, 22), y + rnd(-22, 22), x + rnd(-30, 30), y + rnd(-14, 30)); ctx.stroke();
+      }
+      const jump = Math.random() < .02 ? rnd(-2.5, 2.5) : 0;
+      img.style.transform = `translate(${rnd(-.5, .5).toFixed(2)}px,${(rnd(-.8, .8) + jump).toFixed(2)}px) scale(1.012)`;
+      box.style.opacity = rnd(.93, 1).toFixed(3);
+    };
+    const tick = now => {
+      raf = requestAnimationFrame(tick);
+      if (now - last < 1000 / 14) return;               // cine film runs in visible steps
+      last = now;
+      frame();
+    };
+    new ResizeObserver(size).observe(box);
+    if (reduce) return;                                 // the grain stays, nothing moves
+    new IntersectionObserver(([e]) => {                 // runs only while on screen
+      cancelAnimationFrame(raf);
+      if (e.isIntersecting) raf = requestAnimationFrame(tick);
+    }).observe(box);
+  });
+
   /* ---- Reveal on scroll ---- */
   const revealObs = new IntersectionObserver(entries => {
     entries.forEach(e => {
