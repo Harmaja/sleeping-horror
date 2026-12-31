@@ -114,7 +114,7 @@
   }, { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('section[id]').forEach(s => links.has(s.id) && activeObs.observe(s));
 
-  /* ---- Dust floating in the light at the edges of the dark sections ---- */
+  /* ---- Blood-red dust floating over the dark sections, densest at the edges ---- */
   document.querySelectorAll('canvas.dust').forEach(cv => {
     const ctx = cv.getContext('2d');
     const rnd = (a, b) => a + Math.random() * (b - a);
@@ -122,20 +122,20 @@
     const speck = document.createElement('canvas');
     speck.width = speck.height = 32;
     const sc = speck.getContext('2d'), g = sc.createRadialGradient(16, 16, 0, 16, 16, 16);
-    g.addColorStop(0, 'rgba(255,236,200,1)');
-    g.addColorStop(.35, 'rgba(255,226,180,.55)');
-    g.addColorStop(1, 'rgba(255,220,170,0)');
+    g.addColorStop(0, 'rgba(222,24,20,1)');
+    g.addColorStop(.5, 'rgba(188,12,14,.8)');
+    g.addColorStop(1, 'rgba(130,6,8,0)');
     sc.fillStyle = g; sc.fillRect(0, 0, 32, 32);
 
     let W = 0, H = 0, motes = [], raf = 0, last = 0, t = 0;
     const make = () => {
-      const blurred = Math.random() < .12;              // a few near ones, large and faint
+      const s = Math.random();                          // mostly fine dust, some flakes, a few large soft ones near the eye
+      const [r, a] = s < .6 ? [rnd(1.5, 3.2), rnd(.65, .95)] : s < .9 ? [rnd(3.2, 7), rnd(.5, .8)] : [rnd(8, 18), rnd(.22, .4)];
       return {
         side: Math.random() < .5 ? 0 : 1,
-        d: Math.pow(Math.random(), 1.5),                // distance from the edge, 0–1 of the band
+        d: Math.pow(Math.random(), 1.7),                // distance from the edge, 0–1 of half the width
         y: Math.random(),
-        r: blurred ? rnd(5, 9) : rnd(1.5, 3.6),
-        a: blurred ? rnd(.08, .16) : rnd(.45, .95),
+        r, a,
         vy: rnd(-7, 3), sway: rnd(8, 26), sp: rnd(.12, .35), ph: rnd(0, 6.28),
         tw: rnd(.25, .8), tp: rnd(0, 6.28)
       };
@@ -153,14 +153,14 @@
     };
     const draw = () => {
       ctx.clearRect(0, 0, W, H);
-      const band = Math.max(W * .27, 90);
+      const band = W * .5;
       for (const m of motes) {
         const x0 = m.d * band + Math.sin(t * m.sp + m.ph) * m.sway;
         const x = m.side ? W - x0 : x0;
         const y = (((m.y * H + t * m.vy) % H) + H) % H;
-        const edge = Math.min(1, Math.max(0, 1 - x0 / (band * 1.1)) * 1.6);   // fades out towards the text
+        const edge = 1 - .55 * Math.min(1, Math.max(0, x0 / band));          // fainter towards the middle
         const ends = Math.min(1, y / 120, (H - y) / 120);                    // and at the seams
-        const twinkle = .55 + .45 * Math.sin(t * m.tw + m.tp);
+        const twinkle = .7 + .3 * Math.sin(t * m.tw + m.tp);
         ctx.globalAlpha = Math.max(0, m.a * edge * ends * twinkle);
         ctx.drawImage(speck, x - m.r, y - m.r, m.r * 2, m.r * 2);
       }
