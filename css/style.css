@@ -218,7 +218,7 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .stats li{font:700 12.5px/1 var(--f-body);letter-spacing:.3em;text-transform:uppercase;color:var(--red);padding-top:9px;padding-bottom:9px;margin-bottom:2px}
 .stats b{display:inline-block;min-width:2ch;color:var(--red-soft)}
 .stats li::before{top:9px}
-.equipment__vehicles{width:calc(var(--cw)*1.144);max-width:none;margin:calc(var(--cw)*-.1) 0 calc(var(--cw)*.06) calc(50% - var(--cw)*.707);position:relative;z-index:1;pointer-events:none}
+.equipment__vehicles{width:calc(var(--cw)*1.144);max-width:none;margin:calc(var(--cw)*-.03) 0 calc(var(--cw)*.115) calc(50% - var(--cw)*.707);position:relative;z-index:1;pointer-events:none}
 .equipment__vehicles img{width:100%}
 .sec--equipment .seam--bottom{position:relative;margin-top:-30px}
 
@@ -326,7 +326,7 @@ h1,h2,h3{margin:0;font-weight:inherit}
   .situation__banner{margin-top:0;justify-self:center;width:200px;order:2}
   .sec--mission{min-height:0;padding-bottom:0}
   .seal{--sw:150px;left:0}
-  .equipment__vehicles{margin-bottom:60px}
+  .equipment__vehicles{margin-top:30px;margin-bottom:95px}
   .mission__map{position:relative;left:auto;right:auto;margin:0 -6vw;overflow:visible}
   .mission__map img{position:relative;height:auto;width:120%;left:-4%}
   .mission__stamp{left:auto;right:6vw;transform:rotate(-4deg);width:110px;top:-6px}
