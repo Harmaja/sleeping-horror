@@ -91,8 +91,10 @@ h1,h2,h3{margin:0;font-weight:inherit}
 }
 
 /* leather seams with stitching */
-/* red dust, drawn by js/main.js; floats over the text and pictures, under the seams */
-.dust{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+/* red dust of the Download section, drawn by js/main.js; floats over the content, the canvas follows the screen */
+.dust{position:absolute;inset:0;z-index:3;pointer-events:none}
+.dust canvas{display:block;position:sticky;top:0;width:100%;height:100vh}
+@media print{.dust{display:none}}
 .seam{position:absolute;left:0;right:0;height:58px;z-index:5;pointer-events:none;
   background:linear-gradient(180deg,#0f100b,#24261c 45%,#121309);
   box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 -1px 0 rgba(0,0,0,.7) inset}

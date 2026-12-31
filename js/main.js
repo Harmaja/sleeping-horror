@@ -114,69 +114,91 @@
   }, { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('section[id]').forEach(s => links.has(s.id) && activeObs.observe(s));
 
-  /* ---- Blood-red dust floating over the dark sections, densest at the edges ---- */
-  document.querySelectorAll('canvas.dust').forEach(cv => {
-    const ctx = cv.getContext('2d');
+  /* ---- Red dust in the Download section: around the flip-book and the character sheet at the edges, over the maps everywhere ----
+     The section is very long, so the canvas is only as tall as the screen and sticks to it; the specks have places in the section. */
+  document.querySelectorAll('.dust').forEach(box => {
+    const cv = box.querySelector('canvas'), ctx = cv.getContext('2d'), sec = box.parentElement;
     const rnd = (a, b) => a + Math.random() * (b - a);
     // one soft speck, drawn at different sizes
     const speck = document.createElement('canvas');
-    speck.width = speck.height = 32;
-    const sc = speck.getContext('2d'), g = sc.createRadialGradient(16, 16, 0, 16, 16, 16);
-    g.addColorStop(0, 'rgba(222,24,20,1)');
-    g.addColorStop(.5, 'rgba(188,12,14,.8)');
-    g.addColorStop(1, 'rgba(130,6,8,0)');
-    sc.fillStyle = g; sc.fillRect(0, 0, 32, 32);
+    speck.width = speck.height = 64;
+    const sc = speck.getContext('2d'), g = sc.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(202,54,46,1)');
+    g.addColorStop(.5, 'rgba(172,38,36,.8)');
+    g.addColorStop(1, 'rgba(120,24,24,0)');
+    sc.fillStyle = g; sc.fillRect(0, 0, 64, 64);
 
-    let W = 0, H = 0, motes = [], raf = 0, last = 0, t = 0;
+    // from: first element of the zone; over: how far (px) the dust reaches over the content, or all the way; per: px² for one speck
+    const zones = [
+      { from: '#read', over: 10, per: 4200 },
+      { from: '#sheet', over: 50, per: 4200 },
+      { from: '.maps__intro', over: Infinity, per: 9000 }
+    ].map(z => ({ ...z, el: sec.querySelector(z.from), motes: [] })).filter(z => z.el);
+
     const make = () => {
       const s = Math.random();                          // mostly fine dust, some flakes, a few large soft ones near the eye
-      const [r, a] = s < .6 ? [rnd(1.5, 3.2), rnd(.65, .95)] : s < .9 ? [rnd(3.2, 7), rnd(.5, .8)] : [rnd(8, 18), rnd(.22, .4)];
+      const [r, a] = s < .6 ? [rnd(1.5, 3.2), rnd(.65, .95)] : s < .9 ? [rnd(3.2, 7), rnd(.5, .8)] : [rnd(16, 36), rnd(.2, .36)];
       return {
         side: Math.random() < .5 ? 0 : 1,
-        d: Math.pow(Math.random(), 1.7),                // distance from the edge, 0–1 of half the width
+        d: Math.pow(Math.random(), 1.5),                // distance from the edge, 0–1 of the zone's band
         y: Math.random(),
         r, a,
         vy: rnd(-7, 3), sway: rnd(8, 26), sp: rnd(.12, .35), ph: rnd(0, 6.28),
         tw: rnd(.25, .8), tp: rnd(0, 6.28)
       };
     };
+    let W = 0, H = 0, raf = 0, last = 0, t = 0, seen = null;
     const size = () => {
       const w = cv.clientWidth, h = cv.clientHeight;
-      if (!w || !h || (w === W && h === H)) return;
-      const k = Math.min(devicePixelRatio || 1, 1.5);
-      W = w; H = h; cv.width = Math.round(w * k); cv.height = Math.round(h * k);
-      ctx.setTransform(k, 0, 0, k, 0, 0);
-      const n = Math.round(Math.min(200, Math.max(40, W * H / 9000)));
-      while (motes.length < n) motes.push(make());
-      motes.length = n;
+      if (!w || !h) return;
+      if (w !== W || h !== H) {
+        const k = Math.min(devicePixelRatio || 1, 1.5);
+        W = w; H = h; cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+        ctx.setTransform(k, 0, 0, k, 0, 0);
+      }
+      const gutter = (W - zones[0].el.offsetWidth) / 2;
+      zones.forEach((z, i) => {
+        z.top = z.el.offsetTop;
+        z.h = Math.max(1, (zones[i + 1] ? zones[i + 1].el.offsetTop : box.clientHeight) - z.top);
+        z.band = Math.min(W / 2, gutter + z.over);
+        const n = Math.round(Math.min(400, z.h * z.band * 2 / z.per));
+        while (z.motes.length < n) z.motes.push(make());
+        z.motes.length = n;
+      });
       draw();
     };
+    const offset = () => cv.getBoundingClientRect().top - box.getBoundingClientRect().top;
     const draw = () => {
+      const off = seen = offset();
       ctx.clearRect(0, 0, W, H);
-      const band = W * .5;
-      for (const m of motes) {
-        const x0 = m.d * band + Math.sin(t * m.sp + m.ph) * m.sway;
-        const x = m.side ? W - x0 : x0;
-        const y = (((m.y * H + t * m.vy) % H) + H) % H;
-        const edge = 1 - .55 * Math.min(1, Math.max(0, x0 / band));          // fainter towards the middle
-        const ends = Math.min(1, y / 120, (H - y) / 120);                    // and at the seams
-        const twinkle = .7 + .3 * Math.sin(t * m.tw + m.tp);
-        ctx.globalAlpha = Math.max(0, m.a * edge * ends * twinkle);
-        ctx.drawImage(speck, x - m.r, y - m.r, m.r * 2, m.r * 2);
+      for (const z of zones) {
+        if (z.top - off > H || z.top + z.h - off < 0) continue;
+        for (const m of z.motes) {
+          const yz = (((m.y * z.h + t * m.vy) % z.h) + z.h) % z.h, y = z.top + yz - off;
+          if (y < -m.r || y > H + m.r) continue;
+          const x0 = m.d * z.band + Math.sin(t * m.sp + m.ph) * Math.min(m.sway, z.band * .25);
+          const edge = 1 - .55 * Math.min(1, Math.max(0, x0 / z.band));        // fainter towards the middle
+          const ends = Math.min(1, yz / 80, (z.h - yz) / 80);                  // and where a zone ends
+          const twinkle = .7 + .3 * Math.sin(t * m.tw + m.tp);
+          ctx.globalAlpha = Math.max(0, m.a * edge * ends * twinkle);
+          ctx.drawImage(speck, (m.side ? W - x0 : x0) - m.r, y - m.r, m.r * 2, m.r * 2);
+        }
       }
     };
     const tick = now => {
       raf = requestAnimationFrame(tick);
-      if (now - last < 30) return;                      // about 30 frames a second is enough for slow dust
-      t += Math.min(.1, (now - last) / 1000); last = now;
+      const scrolled = offset() !== seen;               // while scrolling every frame, otherwise about 30 a second is enough
+      if (!scrolled && (reduce || now - last < 30)) return;
+      if (!reduce) t += Math.min(.1, (now - last) / 1000);
+      last = now;
       draw();
     };
-    new ResizeObserver(size).observe(cv);
-    if (reduce) return;                                 // stands still
+    const ro = new ResizeObserver(size);                // the sheet grows and shrinks when it is filled in
+    ro.observe(cv); ro.observe(sec); zones.forEach(z => ro.observe(z.el));
     new IntersectionObserver(([e]) => {                 // moves only while on screen
       cancelAnimationFrame(raf);
       if (e.isIntersecting) { last = performance.now(); raf = requestAnimationFrame(tick); }
-    }).observe(cv);
+    }).observe(box);
   });
 
   /* ---- Reveal on scroll ---- */
