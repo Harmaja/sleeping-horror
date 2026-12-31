@@ -114,7 +114,7 @@
   }, { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('section[id]').forEach(s => links.has(s.id) && activeObs.observe(s));
 
-  /* ---- Red dust in the Download section: around the flip-book and the character sheet at the edges, over the maps everywhere ----
+  /* ---- Red dust in the Download section: over the downloads and the maps everywhere, around the flip-book and the character sheet at the edges ----
      The section is very long, so the canvas is only as tall as the screen and sticks to it; the specks have places in the section. */
   document.querySelectorAll('.dust').forEach(box => {
     const cv = box.querySelector('canvas'), ctx = cv.getContext('2d'), sec = box.parentElement;
@@ -123,13 +123,14 @@
     const speck = document.createElement('canvas');
     speck.width = speck.height = 64;
     const sc = speck.getContext('2d'), g = sc.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, 'rgba(202,54,46,1)');
-    g.addColorStop(.5, 'rgba(172,38,36,.8)');
-    g.addColorStop(1, 'rgba(120,24,24,0)');
+    g.addColorStop(0, 'rgba(184,70,62,1)');
+    g.addColorStop(.5, 'rgba(154,52,48,.8)');
+    g.addColorStop(1, 'rgba(108,34,32,0)');
     sc.fillStyle = g; sc.fillRect(0, 0, 64, 64);
 
     // from: first element of the zone; over: how far (px) the dust reaches over the content, or all the way; per: px² for one speck
     const zones = [
+      { from: '.grid-2--download', over: Infinity, per: 9000 },
       { from: '#read', over: 10, per: 4200 },
       { from: '#sheet', over: 50, per: 4200 },
       { from: '.maps__intro', over: Infinity, per: 9000 }
@@ -138,12 +139,14 @@
     const make = () => {
       const s = Math.random();                          // mostly fine dust, some flakes, a few large soft ones near the eye
       const [r, a] = s < .6 ? [rnd(1.5, 3.2), rnd(.65, .95)] : s < .9 ? [rnd(3.2, 7), rnd(.5, .8)] : [rnd(16, 36), rnd(.2, .36)];
+      const v = Math.random();                          // most hang almost still, some drift, a few are caught by a draught
+      const [vy, sp] = v < .62 ? [rnd(-7, 3), rnd(.12, .35)] : v < .88 ? [rnd(-20, 9), rnd(.25, .55)] : [rnd(-52, -24), rnd(.45, .9)];
       return {
         side: Math.random() < .5 ? 0 : 1,
         d: Math.pow(Math.random(), 1.5),                // distance from the edge, 0–1 of the zone's band
         y: Math.random(),
         r, a,
-        vy: rnd(-7, 3), sway: rnd(8, 26), sp: rnd(.12, .35), ph: rnd(0, 6.28),
+        vy, sp, sway: rnd(8, 30), ph: rnd(0, 6.28),
         tw: rnd(.25, .8), tp: rnd(0, 6.28)
       };
     };
@@ -156,9 +159,9 @@
         W = w; H = h; cv.width = Math.round(w * k); cv.height = Math.round(h * k);
         ctx.setTransform(k, 0, 0, k, 0, 0);
       }
-      const gutter = (W - zones[0].el.offsetWidth) / 2;
+      const gutter = (W - sec.querySelector('#read').offsetWidth) / 2;
       zones.forEach((z, i) => {
-        z.top = z.el.offsetTop;
+        z.top = i ? z.el.offsetTop : 0;                  // the first zone starts at the top of the section
         z.h = Math.max(1, (zones[i + 1] ? zones[i + 1].el.offsetTop : box.clientHeight) - z.top);
         z.band = Math.min(W / 2, gutter + z.over);
         const n = Math.round(Math.min(400, z.h * z.band * 2 / z.per));
