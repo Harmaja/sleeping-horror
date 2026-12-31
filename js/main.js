@@ -114,8 +114,10 @@
   }, { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('section[id]').forEach(s => links.has(s.id) && activeObs.observe(s));
 
-  /* ---- Red dust in the Download section: over the downloads and the maps everywhere, around the flip-book and the character sheet at the edges ----
-     The section is very long, so the canvas is only as tall as the screen and sticks to it; the specks have places in the section. */
+  /* ---- Red dust ----
+     Download: over the downloads and the maps everywhere, around the flip-book and the character sheet at the edges.
+     Enemy Intel: a cloud around the creature, a few specks elsewhere.
+     The sections are long, so the canvas is only as tall as the screen and sticks to it; the specks have places in the section. */
   document.querySelectorAll('.dust').forEach(box => {
     const cv = box.querySelector('canvas'), ctx = cv.getContext('2d'), sec = box.parentElement;
     const rnd = (a, b) => a + Math.random() * (b - a);
@@ -128,13 +130,16 @@
     g.addColorStop(1, 'rgba(108,34,32,0)');
     sc.fillStyle = g; sc.fillRect(0, 0, 64, 64);
 
-    // from: first element of the zone; over: how far (px) the dust reaches over the content, or all the way; per: px² for one speck
-    const zones = [
+    // from: first element of the zone (to: the element where it ends); over: how far (px) the dust reaches over the content, or all the way; per: px² for one speck
+    const zones = (sec.id === 'intel' ? [
+      { from: '.grid-2', to: '.factions', over: Infinity, per: 65000 }
+    ] : [
       { from: '.grid-2--download', over: Infinity, per: 9000 },
       { from: '#read', over: 10, per: 4200 },
       { from: '#sheet', over: 50, per: 4200 },
       { from: '.maps__intro', over: Infinity, per: 9000 }
-    ].map(z => ({ ...z, el: sec.querySelector(z.from), motes: [] })).filter(z => z.el);
+    ]).map(z => ({ ...z, el: sec.querySelector(z.from), motes: [] })).filter(z => z.el);
+    const beast = sec.querySelector('.intel__monster'), cloud = [];   // the cloud follows the creature, which sticks to the screen
 
     const make = () => {
       const s = Math.random();                          // mostly fine dust, some flakes, a few large soft ones near the eye
@@ -145,6 +150,7 @@
         side: Math.random() < .5 ? 0 : 1,
         d: Math.pow(Math.random(), 1.5),                // distance from the edge, 0–1 of the zone's band
         y: Math.random(),
+        c: Math.random() + Math.random() - 1,           // sideways place in the cloud, -1–1, densest in the middle
         r, a,
         vy, sp, sway: rnd(8, 30), ph: rnd(0, 6.28),
         tw: rnd(.25, .8), tp: rnd(0, 6.28)
@@ -159,18 +165,35 @@
         W = w; H = h; cv.width = Math.round(w * k); cv.height = Math.round(h * k);
         ctx.setTransform(k, 0, 0, k, 0, 0);
       }
-      const gutter = (W - sec.querySelector('#read').offsetWidth) / 2;
       zones.forEach((z, i) => {
         z.top = i ? z.el.offsetTop : 0;                  // the first zone starts at the top of the section
-        z.h = Math.max(1, (zones[i + 1] ? zones[i + 1].el.offsetTop : box.clientHeight) - z.top);
-        z.band = Math.min(W / 2, gutter + z.over);
+        const end = z.to ? sec.querySelector(z.to) : zones[i + 1]?.el;
+        z.h = Math.max(1, (end ? end.offsetTop : box.clientHeight) - z.top);
+        z.band = Math.min(W / 2, (W - z.el.offsetWidth) / 2 + z.over);
         const n = Math.round(Math.min(400, z.h * z.band * 2 / z.per));
         while (z.motes.length < n) z.motes.push(make());
         z.motes.length = n;
       });
+      if (beast) {
+        const n = Math.round(Math.min(170, Math.max(55, beast.offsetWidth * beast.offsetHeight / 3300)));
+        while (cloud.length < n) cloud.push(make());
+        cloud.length = n;
+      }
       draw();
     };
     const offset = () => cv.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    const drawCloud = () => {
+      const b = beast.getBoundingClientRect(), c = cv.getBoundingClientRect();
+      const rx = b.width * .8, ry = b.height * .62, cx = b.left - c.left + b.width / 2, cy = b.top - c.top + b.height / 2;
+      for (const m of cloud) {
+        const v = ((((m.y * 2 * ry + t * m.vy) % (2 * ry)) + 2 * ry) % (2 * ry)) / ry - 1;       // -1 top, 1 bottom
+        const x = m.c * rx + Math.sin(t * m.sp + m.ph) * m.sway, y = cy + v * ry;
+        const near = 1 - (x / rx) ** 2 - v * v;                                                  // fades out away from the creature
+        if (near <= 0 || y < -m.r || y > H + m.r) continue;
+        ctx.globalAlpha = m.a * Math.min(1, near * 2) * (.7 + .3 * Math.sin(t * m.tw + m.tp));
+        ctx.drawImage(speck, cx + x - m.r, y - m.r, m.r * 2, m.r * 2);
+      }
+    };
     const draw = () => {
       const off = seen = offset();
       ctx.clearRect(0, 0, W, H);
@@ -187,6 +210,7 @@
           ctx.drawImage(speck, (m.side ? W - x0 : x0) - m.r, y - m.r, m.r * 2, m.r * 2);
         }
       }
+      if (beast) drawCloud();
     };
     const tick = now => {
       raf = requestAnimationFrame(tick);
