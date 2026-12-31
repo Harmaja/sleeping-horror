@@ -119,7 +119,7 @@
     entries.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add('is-in'); revealObs.unobserve(e.target); }
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  }, { threshold: 0, rootMargin: '0px 0px -70px 0px' });   // in pixels, not a share of the element: a share is never reached by a block much taller than the screen (the sheet on a phone)
   document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
 
   /* ---- Typewriter text (starts when visible) ---- */
