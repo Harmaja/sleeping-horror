@@ -241,6 +241,11 @@ h1,h2,h3{margin:0;font-weight:inherit}
 .factions{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,3vw,36px);margin-top:80px}
 .faction{margin:0;position:relative;perspective:800px}
 .faction img{width:100%;mix-blend-mode:multiply;filter:sepia(.15) saturate(.9)}
+/* the pictures have their own, lighter paper around the perforation: card-cut1–4.svg cut each card out along its own holes */
+.faction img{-webkit-mask:url(../assets/img/card-cut1.svg) 0 0/100% 100% no-repeat;mask:url(../assets/img/card-cut1.svg) 0 0/100% 100% no-repeat}
+.faction:nth-child(2) img{-webkit-mask-image:url(../assets/img/card-cut2.svg);mask-image:url(../assets/img/card-cut2.svg)}
+.faction:nth-child(3) img{-webkit-mask-image:url(../assets/img/card-cut3.svg);mask-image:url(../assets/img/card-cut3.svg)}
+.faction:nth-child(4) img{-webkit-mask-image:url(../assets/img/card-cut4.svg);mask-image:url(../assets/img/card-cut4.svg)}
 .faction .faction__deep{position:absolute;top:0;left:0;opacity:0;transition:opacity .45s ease;filter:sepia(.15) saturate(.9) url(#deepen)}
 .faction:hover .faction__deep{opacity:1}
 .faction:hover .faction__desc,.faction:focus-within .faction__desc{opacity:1;transform:none}
