@@ -304,6 +304,13 @@ h1,h2,h3{margin:0;font-weight:inherit}
   .footer--end p{max-width:440px}
 }
 
+/* ink on paper: the text blocks with red headings are multiplied on the paper. The whole block, not the heading alone: .reveal and
+   z-index isolate what is inside them. The .wrap around a block must not have a z-index. */
+.sec--mission .grid-2>.reveal,.sec--execution .grid-2>.reveal:last-child,.sec--intel>.grid-2>.reveal,.footer--end .footer__motto{mix-blend-mode:multiply}
+.sec--intel>.grid-2,.footer--end>.wrap{z-index:auto}
+.sec--intel>.grid-2>*,.footer--end>.wrap>*{z-index:2}
+.sec--intel>.grid-2>.reveal,.footer--end>.wrap>*{position:relative}
+
 /* =========================================================
    Lightbox
    ========================================================= */
